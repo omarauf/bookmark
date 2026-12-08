@@ -1,9 +1,8 @@
 import type { SVGProps } from "react";
 import { cn } from "@/lib/utils";
-import type { Direction } from "@/settings/types";
 
 type IconDirProps = SVGProps<SVGSVGElement> & {
-  dir: Direction;
+  dir: "ltr" | "rtl";
 };
 
 export function IconDir({ dir, className, ...props }: IconDirProps) {

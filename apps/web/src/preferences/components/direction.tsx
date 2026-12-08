@@ -1,9 +1,9 @@
 import { RadioGroup as Radio } from "@base-ui/react/radio-group";
 import type { SVGProps } from "react";
-import { IconDir } from "@/assets/custom/icon-dir";
-import { RadioGroupItem } from "./common/radio-group";
-import { SectionTitle } from "./common/section-title";
-import { getDirectionControls, useSettingStore } from "./hooks/use-store";
+import { IconDir } from "../icons/icon-dir";
+import { getDirectionControls, useSettingStore } from "../store";
+import { RadioGroupItem } from "./radio-group";
+import { SectionTitle } from "./section-title";
 
 export function DirConfig() {
   const direction = useSettingStore((s) => s.direction);

@@ -10,23 +10,22 @@ import {
   SheetTitle,
   SheetTrigger,
 } from "@/components/ui/sheet";
-import { useTheme } from "@/theme/theme-provider";
-import { useSidebar } from "../components/ui/sidebar";
-import { DirConfig } from "./direction";
-import { getCollapsibleControls, getDirectionControls, getStyleControls } from "./hooks/use-store";
-import { LayoutConfig } from "./layout";
-import { SidebarConfig } from "./sidebar";
-import { StyleConfig } from "./style";
-import { ThemeConfig } from "./theme";
+import { useSidebar } from "@/components/ui/sidebar";
+import { DirConfig } from "./components/direction";
+import { LayoutConfig } from "./components/layout";
+import { SidebarConfig } from "./components/sidebar";
+import { StyleConfig } from "./components/style";
+import { ThemeConfig } from "./components/theme";
+import { getCollapsibleControls, getDirectionControls } from "./store";
+import { useTheme } from "./theme/provider";
 
-export function ConfigDrawer() {
+export function PreferencesDrawer() {
   const { setOpen } = useSidebar();
   const { resetTheme } = useTheme();
 
   const collapsibleControls = getCollapsibleControls();
   const variantControls = getCollapsibleControls();
   const directionControls = getDirectionControls();
-  const styleControls = getStyleControls();
 
   const handleReset = () => {
     setOpen(true);
@@ -34,14 +33,13 @@ export function ConfigDrawer() {
     directionControls.reset();
     variantControls.reset();
     collapsibleControls.reset();
-    styleControls.reset();
   };
 
   return (
     <Sheet>
       <SheetTrigger
         render={
-          <Button size="icon" variant="ghost" className="rounded-full">
+          <Button size="icon" variant="ghost">
             <Settings aria-hidden="true" />
           </Button>
         }

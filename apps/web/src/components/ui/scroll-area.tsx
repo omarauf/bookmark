@@ -1,11 +1,18 @@
 import { ScrollArea as ScrollAreaPrimitive } from "@base-ui/react/scroll-area";
 import { cn } from "cn";
 
-type Props = ScrollAreaPrimitive.Root.Props & {
-  viewportProps?: React.ComponentProps<typeof ScrollAreaPrimitive.Viewport>;
+type ScrollbarVisibility = "always" | "hover" | "hidden";
+
+type ScrollAreaProps = ScrollAreaPrimitive.Root.Props & {
+  scrollbarVisibility?: ScrollbarVisibility;
 };
 
-function ScrollArea({ className, children, viewportProps, ...props }: Props) {
+function ScrollArea({
+  className,
+  children,
+  scrollbarVisibility = "always",
+  ...props
+}: ScrollAreaProps) {
   return (
     <ScrollAreaPrimitive.Root
       data-slot="scroll-area"
@@ -14,15 +21,23 @@ function ScrollArea({ className, children, viewportProps, ...props }: Props) {
     >
       <ScrollAreaPrimitive.Viewport
         data-slot="scroll-area-viewport"
-        {...viewportProps}
         className={cn(
           "size-full rounded-[inherit] transition-[color,box-shadow] outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-1",
-          viewportProps?.className,
+          scrollbarVisibility === "hidden" && "scrollbar-none [&::-webkit-scrollbar]:hidden",
         )}
       >
         {children}
       </ScrollAreaPrimitive.Viewport>
-      <ScrollBar />
+
+      {scrollbarVisibility !== "hidden" && (
+        <ScrollBar
+          className={cn(
+            scrollbarVisibility === "hover" &&
+              "opacity-0 transition-opacity duration-200 data-hovering:opacity-100",
+          )}
+        />
+      )}
+
       <ScrollAreaPrimitive.Corner />
     </ScrollAreaPrimitive.Root>
   );

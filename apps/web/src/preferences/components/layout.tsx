@@ -1,12 +1,12 @@
 import { RadioGroup as Radio } from "@base-ui/react/radio-group";
-import { IconLayoutCompact } from "@/assets/custom/icon-layout-compact";
-import { IconLayoutDefault } from "@/assets/custom/icon-layout-default";
-import { IconLayoutFull } from "@/assets/custom/icon-layout-full";
-import { useSidebar } from "../components/ui/sidebar";
-import { RadioGroupItem } from "./common/radio-group";
-import { SectionTitle } from "./common/section-title";
-import { getCollapsibleControls, useSettingStore } from "./hooks/use-store";
-import type { Collapsible } from "./types";
+import { useSidebar } from "@/components/ui/sidebar";
+import { IconLayoutCompact } from "../icons/icon-layout-compact";
+import { IconLayoutDefault } from "../icons/icon-layout-default";
+import { IconLayoutFull } from "../icons/icon-layout-full";
+import type { Collapsible } from "../store";
+import { getCollapsibleControls, useSettingStore } from "../store";
+import { RadioGroupItem } from "./radio-group";
+import { SectionTitle } from "./section-title";
 
 export function LayoutConfig() {
   const { open, setOpen } = useSidebar();

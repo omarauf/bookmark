@@ -1,7 +1,24 @@
 import { create, type StateCreator } from "zustand";
 import { persist, subscribeWithSelector } from "zustand/middleware";
-import { DEFAULT_SETTINGS } from "../constants";
-import type { SettingStore } from "../types";
+
+export type Collapsible = "offcanvas" | "icon" | "none";
+export type Variant = "inset" | "sidebar" | "floating";
+export type Direction = "ltr" | "rtl";
+export type Style = "default" | "one" | "two" | "three";
+
+export type SettingStore = {
+  collapsible: Collapsible;
+  variant: Variant;
+  direction: Direction;
+  style: Style;
+};
+
+export const DEFAULT_SETTINGS: SettingStore = {
+  collapsible: "icon",
+  variant: "inset",
+  direction: "ltr",
+  style: "default",
+};
 
 const settingStore: StateCreator<SettingStore> = () => DEFAULT_SETTINGS;
 

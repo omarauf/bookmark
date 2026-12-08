@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
   DropdownMenuContent,
+  DropdownMenuGroup,
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
@@ -24,27 +25,23 @@ export function TopNav({ className, links, ...props }: TopNavProps) {
       <div className="lg:hidden">
         <DropdownMenu modal={false}>
           <DropdownMenuTrigger
-            render={
-              <Button size="icon" variant="outline" className="md:size-7">
-                <Menu />
-              </Button>
-            }
-          />
+            render={<Button size="icon" variant="outline" className="md:size-7" />}
+          >
+            <Menu />
+          </DropdownMenuTrigger>
           <DropdownMenuContent side="bottom" align="start">
-            {links.map(({ title, href, isActive, disabled }) => (
-              <DropdownMenuItem
-                render={
-                  <Link
-                    to={href}
-                    className={!isActive ? "text-muted-foreground" : ""}
-                    disabled={disabled}
-                  >
-                    {title}
-                  </Link>
-                }
-                key={`${title}-${href}`}
-              />
-            ))}
+            <DropdownMenuGroup>
+              {links.map(({ title, href, isActive, disabled }) => (
+                <DropdownMenuItem
+                  key={`${title}-${href}`}
+                  render={<Link to={href} disabled={disabled} />}
+                  className={!isActive ? "text-muted-foreground" : ""}
+                  disabled={disabled}
+                >
+                  {title}
+                </DropdownMenuItem>
+              ))}
+            </DropdownMenuGroup>
           </DropdownMenuContent>
         </DropdownMenu>
       </div>

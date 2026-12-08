@@ -6,7 +6,7 @@ import { SearchProvider } from "@/layout/search/search-provider";
 import { AppSidebar } from "@/layout/sidebar";
 import { getCookie } from "@/lib/cookie";
 import { cn } from "@/lib/utils";
-import { useSettingStore } from "@/settings/hooks/use-store";
+import { useSettingStore } from "@/preferences/store";
 
 export const Route = createFileRoute("/_authenticated")({
   component: AuthenticatedLayout,

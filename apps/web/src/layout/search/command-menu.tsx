@@ -12,8 +12,8 @@ import {
 } from "@/components/ui/command";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { useSearch } from "@/layout/search/search-provider";
-import { useTheme } from "@/theme/theme-provider";
-import { sidebarData } from "../sidebar/sidebar-data";
+import { useTheme } from "@/preferences/theme/provider";
+import { navGroups } from "../sidebar/nav-data";
 
 export function CommandMenu() {
   const navigate = useNavigate();
@@ -34,8 +34,8 @@ export function CommandMenu() {
       <CommandList>
         <ScrollArea className="h-72 pe-1">
           <CommandEmpty>No results found.</CommandEmpty>
-          {sidebarData.navGroups.map((group) => (
-            <CommandGroup key={group.title} heading={group.title}>
+          {navGroups.map((group, i) => (
+            <CommandGroup key={group.title ?? i} heading={group.title}>
               {group.items.map((navItem, i) => {
                 if (navItem.url)
                   return (

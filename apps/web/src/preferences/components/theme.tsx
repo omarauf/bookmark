@@ -1,10 +1,10 @@
 import { RadioGroup as Radio } from "@base-ui/react/radio-group";
-import { IconThemeDark } from "@/assets/custom/icon-theme-dark";
-import { IconThemeLight } from "@/assets/custom/icon-theme-light";
-import { IconThemeSystem } from "@/assets/custom/icon-theme-system";
-import { useTheme } from "@/theme/theme-provider";
-import { RadioGroupItem } from "./common/radio-group";
-import { SectionTitle } from "./common/section-title";
+import { IconThemeDark } from "../icons/icon-theme-dark";
+import { IconThemeLight } from "../icons/icon-theme-light";
+import { IconThemeSystem } from "../icons/icon-theme-system";
+import { useTheme } from "../theme/provider";
+import { RadioGroupItem } from "./radio-group";
+import { SectionTitle } from "./section-title";
 
 export function ThemeConfig() {
   const { defaultTheme, theme, setTheme } = useTheme();

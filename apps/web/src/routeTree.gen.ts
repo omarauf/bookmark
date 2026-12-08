@@ -21,7 +21,6 @@ import { Route as AuthenticatedPostsRouteRouteImport } from './routes/_authentic
 import { Route as AuthenticatedYoutubeIndexRouteImport } from './routes/_authenticated/youtube/index'
 import { Route as AuthenticatedUsersIndexRouteImport } from './routes/_authenticated/users/index'
 import { Route as AuthenticatedTagsIndexRouteImport } from './routes/_authenticated/tags/index'
-import { Route as AuthenticatedSettingsIndexRouteImport } from './routes/_authenticated/settings/index'
 import { Route as AuthenticatedScrapesIndexRouteImport } from './routes/_authenticated/scrapes/index'
 import { Route as AuthenticatedProfilesIndexRouteImport } from './routes/_authenticated/profiles/index'
 import { Route as AuthenticatedPostsIndexRouteImport } from './routes/_authenticated/posts/index'
@@ -103,12 +102,6 @@ const AuthenticatedTagsIndexRoute = AuthenticatedTagsIndexRouteImport.update({
   path: '/tags/',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
-const AuthenticatedSettingsIndexRoute =
-  AuthenticatedSettingsIndexRouteImport.update({
-    id: '/settings/',
-    path: '/settings/',
-    getParentRoute: () => AuthenticatedRouteRoute,
-  } as any)
 const AuthenticatedScrapesIndexRoute =
   AuthenticatedScrapesIndexRouteImport.update({
     id: '/scrapes/',
@@ -246,7 +239,6 @@ export interface FileRoutesByFullPath {
   '/posts/': typeof AuthenticatedPostsIndexRoute
   '/profiles/': typeof AuthenticatedProfilesIndexRoute
   '/scrapes/': typeof AuthenticatedScrapesIndexRoute
-  '/settings/': typeof AuthenticatedSettingsIndexRoute
   '/tags/': typeof AuthenticatedTagsIndexRoute
   '/users/': typeof AuthenticatedUsersIndexRoute
   '/youtube/': typeof AuthenticatedYoutubeIndexRoute
@@ -279,7 +271,6 @@ export interface FileRoutesByTo {
   '/posts': typeof AuthenticatedPostsIndexRoute
   '/profiles': typeof AuthenticatedProfilesIndexRoute
   '/scrapes': typeof AuthenticatedScrapesIndexRoute
-  '/settings': typeof AuthenticatedSettingsIndexRoute
   '/tags': typeof AuthenticatedTagsIndexRoute
   '/users': typeof AuthenticatedUsersIndexRoute
   '/youtube': typeof AuthenticatedYoutubeIndexRoute
@@ -315,7 +306,6 @@ export interface FileRoutesById {
   '/_authenticated/posts/': typeof AuthenticatedPostsIndexRoute
   '/_authenticated/profiles/': typeof AuthenticatedProfilesIndexRoute
   '/_authenticated/scrapes/': typeof AuthenticatedScrapesIndexRoute
-  '/_authenticated/settings/': typeof AuthenticatedSettingsIndexRoute
   '/_authenticated/tags/': typeof AuthenticatedTagsIndexRoute
   '/_authenticated/users/': typeof AuthenticatedUsersIndexRoute
   '/_authenticated/youtube/': typeof AuthenticatedYoutubeIndexRoute
@@ -351,7 +341,6 @@ export interface FileRouteTypes {
     | '/posts/'
     | '/profiles/'
     | '/scrapes/'
-    | '/settings/'
     | '/tags/'
     | '/users/'
     | '/youtube/'
@@ -384,7 +373,6 @@ export interface FileRouteTypes {
     | '/posts'
     | '/profiles'
     | '/scrapes'
-    | '/settings'
     | '/tags'
     | '/users'
     | '/youtube'
@@ -419,7 +407,6 @@ export interface FileRouteTypes {
     | '/_authenticated/posts/'
     | '/_authenticated/profiles/'
     | '/_authenticated/scrapes/'
-    | '/_authenticated/settings/'
     | '/_authenticated/tags/'
     | '/_authenticated/users/'
     | '/_authenticated/youtube/'
@@ -523,13 +510,6 @@ declare module '@tanstack/react-router' {
       path: '/tags'
       fullPath: '/tags/'
       preLoaderRoute: typeof AuthenticatedTagsIndexRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
-    }
-    '/_authenticated/settings/': {
-      id: '/_authenticated/settings/'
-      path: '/settings'
-      fullPath: '/settings/'
-      preLoaderRoute: typeof AuthenticatedSettingsIndexRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/scrapes/': {
@@ -720,7 +700,6 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedLinksIndexRoute: typeof AuthenticatedLinksIndexRoute
   AuthenticatedProfilesIndexRoute: typeof AuthenticatedProfilesIndexRoute
   AuthenticatedScrapesIndexRoute: typeof AuthenticatedScrapesIndexRoute
-  AuthenticatedSettingsIndexRoute: typeof AuthenticatedSettingsIndexRoute
   AuthenticatedTagsIndexRoute: typeof AuthenticatedTagsIndexRoute
   AuthenticatedUsersIndexRoute: typeof AuthenticatedUsersIndexRoute
   AuthenticatedYoutubeIndexRoute: typeof AuthenticatedYoutubeIndexRoute
@@ -742,7 +721,6 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedLinksIndexRoute: AuthenticatedLinksIndexRoute,
   AuthenticatedProfilesIndexRoute: AuthenticatedProfilesIndexRoute,
   AuthenticatedScrapesIndexRoute: AuthenticatedScrapesIndexRoute,
-  AuthenticatedSettingsIndexRoute: AuthenticatedSettingsIndexRoute,
   AuthenticatedTagsIndexRoute: AuthenticatedTagsIndexRoute,
   AuthenticatedUsersIndexRoute: AuthenticatedUsersIndexRoute,
   AuthenticatedYoutubeIndexRoute: AuthenticatedYoutubeIndexRoute,

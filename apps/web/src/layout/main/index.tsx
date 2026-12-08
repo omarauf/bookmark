@@ -4,8 +4,8 @@ import { XBreadcrumb, type XBreadcrumbProps } from "@/components/breadcrumb";
 import { Separator } from "@/components/ui/separator";
 import { SidebarTrigger } from "@/components/ui/sidebar";
 import { cn } from "@/lib/utils";
-import { ConfigDrawer } from "@/settings";
-import { ThemeSwitch } from "@/theme/theme-switch";
+import { PreferencesDrawer } from "@/preferences/preferences-drawer";
+import { ThemeSwitch } from "@/preferences/theme/switch";
 import { Search } from "../search/search";
 import { ProfileDropdown } from "./profile-dropdown";
 
@@ -18,7 +18,7 @@ type Props = {
   hideSearch?: boolean;
   hideProfile?: boolean;
   hideThemeSwitch?: boolean;
-  hideConfigDrawer?: boolean;
+  hidePreferencesDrawer?: boolean;
   hideSidebarTrigger?: boolean;
   hideBreadcrumbs?: boolean;
   breadcrumbs?: XBreadcrumbProps["breadcrumbs"];
@@ -37,7 +37,7 @@ export function Main({
   hideSearch,
   hideProfile,
   hideThemeSwitch,
-  hideConfigDrawer,
+  hidePreferencesDrawer,
   hideSidebarTrigger,
   hideBreadcrumbs,
   breadcrumbs,
@@ -48,7 +48,7 @@ export function Main({
 }: Props) {
   const [offset, setOffset] = useState(0);
 
-  const allRightHidden = hideSearch && hideProfile && hideThemeSwitch && hideConfigDrawer;
+  const allRightHidden = hideSearch && hideProfile && hideThemeSwitch && hidePreferencesDrawer;
 
   useEffect(() => {
     const onScroll = () => {
@@ -98,10 +98,10 @@ export function Main({
 
             {/* <TopNav links={topNav} /> */}
             {!allRightHidden && (
-              <div className="ms-auto flex items-center space-x-4">
+              <div className="ms-auto flex items-center gap-4">
                 {!hideSearch && <Search />}
                 {!hideThemeSwitch && <ThemeSwitch />}
-                {!hideConfigDrawer && <ConfigDrawer />}
+                {!hidePreferencesDrawer && <PreferencesDrawer />}
                 {!hideProfile && <ProfileDropdown />}
               </div>
             )}

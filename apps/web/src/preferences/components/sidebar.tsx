@@ -1,10 +1,10 @@
 import { RadioGroup as Radio } from "@base-ui/react/radio-group";
-import { IconSidebarFloating } from "@/assets/custom/icon-sidebar-floating";
-import { IconSidebarInset } from "@/assets/custom/icon-sidebar-inset";
-import { IconSidebarSidebar } from "@/assets/custom/icon-sidebar-sidebar";
-import { RadioGroupItem } from "./common/radio-group";
-import { SectionTitle } from "./common/section-title";
-import { getVariantControls, useSettingStore } from "./hooks/use-store";
+import { IconSidebarFloating } from "../icons/icon-sidebar-floating";
+import { IconSidebarInset } from "../icons/icon-sidebar-inset";
+import { IconSidebarSidebar } from "../icons/icon-sidebar-sidebar";
+import { getVariantControls, useSettingStore } from "../store";
+import { RadioGroupItem } from "./radio-group";
+import { SectionTitle } from "./section-title";
 
 export function SidebarConfig() {
   const { isChanged, reset, setValue } = getVariantControls();

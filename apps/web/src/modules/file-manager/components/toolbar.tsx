@@ -5,7 +5,7 @@ import { RefreshButton } from "@/components/refresh-button";
 import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
 import { orpc } from "@/integrations/orpc";
-import { ThemeSwitch } from "@/theme/theme-switch";
+import { ThemeSwitch } from "@/preferences/theme/switch";
 import { useStore } from "../store";
 import { FilesDropMenu } from "./drop-menu";
 

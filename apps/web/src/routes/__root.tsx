@@ -7,8 +7,8 @@ import { Toaster } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { authQueries } from "@/integrations/auth";
 import type { orpc } from "@/integrations/orpc";
-import { initializeAppearance } from "@/settings/hooks/use-store";
-import { ThemeProvider } from "@/theme/theme-provider";
+import { initializeAppearance } from "@/preferences/store";
+import { ThemeProvider } from "@/preferences/theme/provider";
 import TanStackQueryDevtools from "../integrations/tanstack-query/devtools";
 import appCss from "../styles.css?url";
 

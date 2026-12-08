@@ -1,31 +1,20 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, type SearchSchemaInput } from "@tanstack/react-router";
 import { LinkSchemas } from "@workspace/contracts/views/link";
-import z from "zod";
-import { Main } from "@/layout/main";
-import { LinkBrowserView } from "@/modules/link/browser";
-import { LinkTable } from "@/modules/link/table";
+import type { input } from "zod";
+import { LinksPage } from "@/modules/link/links-page";
 
-const searchSchema = z
-  .discriminatedUnion("view", [
-    LinkSchemas.tree.request.extend({ view: z.literal("tree") }),
-    LinkSchemas.list.request.extend({ view: z.literal("table") }),
-  ])
-  .catch({ view: "tree" });
+function validateSearch(
+  search: SearchSchemaInput & input<typeof LinkSchemas.list.request> & { view?: "table" | "tree" },
+) {
+  if (search.view === "table") {
+    const parsed = LinkSchemas.list.request.safeParse(search);
+    if (parsed.success) return { ...parsed.data, view: "table" as const };
+  }
+  return { ...LinkSchemas.tree.request.parse(search), view: "tree" as const };
+}
 
 export const Route = createFileRoute("/_authenticated/links/")({
   head: () => ({ meta: [{ title: "Links" }] }),
   component: LinksPage,
-  validateSearch: searchSchema,
+  validateSearch,
 });
-
-function LinksPage() {
-  const view = Route.useSearch({ select: (s) => s.view });
-
-  return (
-    <Main layout="fixed" className="px-0" headerClassName="border-b">
-      {view === "tree" && <LinkBrowserView />}
-
-      {view === "table" && <LinkTable />}
-    </Main>
-  );
-}

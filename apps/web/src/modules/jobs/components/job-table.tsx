@@ -1,7 +1,6 @@
 import type { Job } from "@workspace/contracts/job";
 import { useCallback, useState } from "react";
 import { DataTable } from "@/components/data-table/data-table";
-import { DataTableSkeleton } from "@/components/data-table/data-table-skeleton";
 import { DataTableToolbar } from "@/components/data-table/data-table-toolbar";
 import { useDataTable } from "@/hooks/use-data-table";
 import { useGetJobTableColumns } from "@/modules/jobs/column";
@@ -15,11 +14,9 @@ type Props = {
   items: Job[];
   totalCount: number;
   totalPages: number;
-  isLoading: boolean;
-  perPage?: number;
 };
 
-export function JobTable({ className, items, totalCount, totalPages, isLoading, perPage }: Props) {
+export function JobTable({ className, items, totalCount, totalPages }: Props) {
   const [logJob, setLogJob] = useState<Job>();
   const [logsOpen, setLogsOpen] = useState(false);
 
@@ -35,20 +32,10 @@ export function JobTable({ className, items, totalCount, totalPages, isLoading, 
     rowCount: totalCount,
     columns,
     pageCount: totalPages,
+    shallow: false,
+    history: "push",
     getRowId: (row) => row.id,
   });
-
-  if (isLoading) {
-    return (
-      <DataTableSkeleton
-        className={className}
-        columnCount={6}
-        rowCount={perPage ?? 10}
-        filterCount={3}
-        cellWidths={["40px", "900px", "300px", "200px", "150px", "50px"]}
-      />
-    );
-  }
 
   return (
     <>

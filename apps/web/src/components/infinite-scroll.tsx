@@ -1,5 +1,6 @@
 import { Loader2Icon } from "lucide-react";
 import { useEffect, useRef } from "react";
+import { QueryError } from "@/components/query-error";
 import { cn } from "@/lib/utils";
 import { ScrollArea } from "./ui/scroll-area";
 
@@ -8,6 +9,7 @@ type Props = {
   hasNextPage: boolean;
   onLoadMore: () => void;
   isFetchingNextPage: boolean;
+  nextPageError?: Error | null;
   isLoading?: boolean;
   children: React.ReactNode;
   className?: string;
@@ -18,6 +20,7 @@ export function InfiniteScroll({
   hasNextPage,
   onLoadMore,
   isFetchingNextPage,
+  nextPageError,
   isLoading = false,
   children,
   className,
@@ -49,6 +52,7 @@ export function InfiniteScroll({
         hasNextPage &&
         !isFetchingNextPage &&
         !isLoading &&
+        !nextPageError &&
         !isRequestingRef.current
       ) {
         isRequestingRef.current = true;
@@ -72,7 +76,7 @@ export function InfiniteScroll({
       container.removeEventListener("scroll", handleContainerScroll);
       window.removeEventListener("scroll", handleWindowScroll);
     };
-  }, [onLoadMore, isFetchingNextPage, hasNextPage, threshold, isLoading]);
+  }, [onLoadMore, isFetchingNextPage, hasNextPage, threshold, isLoading, nextPageError]);
 
   return (
     <ScrollArea
@@ -90,6 +94,15 @@ export function InfiniteScroll({
       >
         <Loader2Icon className="animate-spin" />
       </div>
+
+      {nextPageError && (
+        <QueryError
+          title="Couldn't load more results"
+          error={nextPageError}
+          onRetry={onLoadMore}
+          isRetrying={isFetchingNextPage}
+        />
+      )}
 
       {!isLoading && <div ref={sentinelRef} className="h-1" />}
     </ScrollArea>

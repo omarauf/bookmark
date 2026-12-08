@@ -1,5 +1,4 @@
-import { useQuery } from "@tanstack/react-query";
-import { useSearch } from "@tanstack/react-router";
+import type { Collection } from "@workspace/contracts/collection";
 import { Badge } from "@/components/ui/badge";
 import {
   Table,
@@ -9,31 +8,10 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import { orpc } from "@/integrations/orpc";
-import { EmptyCollections } from "./components/empty";
 import { DeleteCollectionDialog } from "./dialogs/delete";
 import { UpdateCollectionDialog } from "./dialogs/update";
 
-export function CollectionTable() {
-  const { search } = useSearch({ from: "/_authenticated/collections/" });
-  const query = useQuery(orpc.collection.all.queryOptions({ input: { search } }));
-
-  if (query.isLoading) {
-    return <div>Loading...</div>;
-  }
-
-  if (query.isError) {
-    return <div>Error: {query.error.message}</div>;
-  }
-
-  const collections = query.data;
-
-  if (!collections) {
-    return <div>Error: No collections found.</div>;
-  }
-
-  if (collections.length === 0) return <EmptyCollections />;
-
+export function CollectionTable({ collections }: { collections: Collection[] }) {
   return (
     <div className="overflow-hidden rounded-lg border border-border">
       <Table>

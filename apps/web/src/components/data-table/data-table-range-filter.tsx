@@ -1,111 +1,142 @@
 "use client";
 
-import type { Column } from "@tanstack/react-table";
+import type { Column, RowData } from "@tanstack/react-table";
+
+import { cn } from "cn";
 import * as React from "react";
-
 import { Input } from "@/components/ui/input";
-import { cn } from "@/lib/utils";
-import type { ExtendedColumnFilter } from "@/types/data-table";
+import type { DataTableFeatures } from "@/lib/data-table-features";
+import type { ColumnFilterItem } from "@/lib/data-table-types";
+import { getRangeFilterBounds, getValidRangeFilterBounds } from "@/lib/data-table-utils";
 
-interface DataTableRangeFilterProps<TData> extends React.ComponentProps<"div"> {
-  filter: ExtendedColumnFilter<TData>;
-  column: Column<TData>;
+const INVALID_RING_DELAY_MS = 500;
+
+interface DataTableRangeFilterProps<TData extends RowData> extends React.ComponentProps<"div"> {
+  filter: ColumnFilterItem;
+  column: Column<DataTableFeatures, TData>;
   inputId: string;
-  onFilterUpdate: (
-    filterId: string,
-    updates: Partial<Omit<ExtendedColumnFilter<TData>, "filterId">>,
-  ) => void;
+  onFilterUpdate: (filterId: string, updates: Partial<Omit<ColumnFilterItem, "filterId">>) => void;
 }
 
-export function DataTableRangeFilter<TData>({
+export function DataTableRangeFilter<TData extends RowData>({
   filter,
   column,
   inputId,
   onFilterUpdate,
+  onBlur,
   className,
   ...props
 }: DataTableRangeFilterProps<TData>) {
   const meta = column.columnDef.meta;
+  const bounds = meta?.variant === "number" ? meta : undefined;
 
-  const [min, max] = React.useMemo(() => {
-    const range = column.columnDef.meta?.range;
-    if (range) return range;
+  const [startValue, endValue] = getRangeFilterValues(filter.value).map(getInputValue);
+  const [drafts, setDrafts] = React.useState<[string | null, string | null]>([null, null]);
+  const [startInput, endInput] = getInputValues(drafts);
+  const [showInvalid, setShowInvalid] = React.useState(false);
+  const invalidTimeoutRef = React.useRef<number | undefined>(undefined);
 
-    const values = column.getFacetedMinMaxValues();
-    if (!values) return [0, 100];
+  React.useEffect(() => () => window.clearTimeout(invalidTimeoutRef.current), []);
 
-    return [values[0], values[1]];
-  }, [column]);
+  function onInvalidChange(isInvalid: boolean) {
+    window.clearTimeout(invalidTimeoutRef.current);
+    if (!isInvalid) {
+      setShowInvalid(false);
+      return;
+    }
+    if (showInvalid) return;
+    invalidTimeoutRef.current = window.setTimeout(
+      () => setShowInvalid(true),
+      INVALID_RING_DELAY_MS,
+    );
+  }
 
-  const formatValue = React.useCallback((value: string | number | undefined) => {
-    if (value === undefined || value === "") return "";
-    const numValue = Number(value);
-    return Number.isNaN(numValue)
-      ? ""
-      : numValue.toLocaleString(undefined, {
-          maximumFractionDigits: 0,
-        });
-  }, []);
+  function getInputValues(nextDrafts: [string | null, string | null]): [string, string] {
+    return [nextDrafts[0] ?? startValue ?? "", nextDrafts[1] ?? endValue ?? ""];
+  }
 
-  const value = React.useMemo(() => {
-    if (Array.isArray(filter.value)) return filter.value.map(formatValue);
-    return [formatValue(filter.value), ""];
-  }, [filter.value, formatValue]);
+  function onBoundsUpdate([start, end]: [number | undefined, number | undefined]) {
+    onFilterUpdate(filter.filterId, {
+      value: [start?.toString() ?? "", end?.toString() ?? ""],
+    });
+  }
 
-  const onRangeValueChange = React.useCallback(
-    (value: string, isMin?: boolean) => {
-      const numValue = Number(value);
-      const currentValues = Array.isArray(filter.value) ? filter.value : ["", ""];
-      const otherValue = isMin ? (currentValues[1] ?? "") : (currentValues[0] ?? "");
+  function onDraftChange(index: 0 | 1, value: string) {
+    const nextDrafts: [string | null, string | null] =
+      index === 0 ? [value, drafts[1]] : [drafts[0], value];
+    setDrafts(nextDrafts);
 
-      if (
-        value === "" ||
-        (!Number.isNaN(numValue) &&
-          (isMin
-            ? numValue >= min && numValue <= (Number(otherValue) || max)
-            : numValue <= max && numValue >= (Number(otherValue) || min)))
-      ) {
-        onFilterUpdate(filter.filterId, {
-          value: isMin ? [value, otherValue] : [otherValue, value],
-        });
-      }
-    },
-    [filter.filterId, filter.value, min, max, onFilterUpdate],
-  );
+    const nextBounds = getValidRangeFilterBounds(getInputValues(nextDrafts));
+    if (nextBounds) onBoundsUpdate(nextBounds);
+    onInvalidChange(!nextBounds);
+  }
+
+  function onDraftCommit() {
+    if (drafts[0] === null && drafts[1] === null) return;
+
+    onBoundsUpdate(getRangeFilterBounds([startInput, endInput]));
+    setDrafts([null, null]);
+    onInvalidChange(false);
+  }
+
+  function onContainerBlur(event: React.FocusEvent<HTMLDivElement>) {
+    onBlur?.(event);
+    if (event.currentTarget.contains(event.relatedTarget)) return;
+    onDraftCommit();
+  }
+
+  function onInputKeyDown(event: React.KeyboardEvent<HTMLInputElement>) {
+    if (event.key === "Enter") onDraftCommit();
+  }
 
   return (
-    <div data-slot="range" className={cn("flex w-full items-center gap-2", className)} {...props}>
+    <div
+      data-slot="data-table-range-filter"
+      className={cn("flex w-full items-center gap-2", className)}
+      {...props}
+      onBlur={onContainerBlur}
+    >
       <Input
         id={`${inputId}-min`}
         type="number"
         aria-label={`${meta?.label} minimum value`}
-        aria-valuemin={min}
-        aria-valuemax={max}
-        data-slot="range-min"
+        aria-invalid={(showInvalid && drafts[0] !== null) || undefined}
+        data-slot="data-table-range-filter-min"
         inputMode="numeric"
-        placeholder={min.toString()}
-        min={min}
-        max={max}
-        className="h-8 w-full rounded"
-        defaultValue={value[0]}
-        onChange={(event) => onRangeValueChange(event.target.value, true)}
+        placeholder={bounds?.min?.toString() ?? "Min"}
+        className="w-full min-w-24"
+        value={startInput}
+        onChange={(event) => onDraftChange(0, event.target.value)}
+        onKeyDown={onInputKeyDown}
       />
-      <span className="sr-only shrink-0 text-muted-foreground">to</span>
+      <span
+        data-slot="data-table-range-filter-separator"
+        className="shrink-0 text-sm text-muted-foreground"
+      >
+        to
+      </span>
       <Input
         id={`${inputId}-max`}
         type="number"
         aria-label={`${meta?.label} maximum value`}
-        aria-valuemin={min}
-        aria-valuemax={max}
-        data-slot="range-max"
+        aria-invalid={(showInvalid && drafts[1] !== null) || undefined}
+        data-slot="data-table-range-filter-max"
         inputMode="numeric"
-        placeholder={max.toString()}
-        min={min}
-        max={max}
-        className="h-8 w-full rounded"
-        defaultValue={value[1]}
-        onChange={(event) => onRangeValueChange(event.target.value)}
+        placeholder={bounds?.max?.toString() ?? "Max"}
+        className="w-full min-w-24"
+        value={endInput}
+        onChange={(event) => onDraftChange(1, event.target.value)}
+        onKeyDown={onInputKeyDown}
       />
     </div>
   );
+}
+
+function getRangeFilterValues(value: string | string[]): [string, string] {
+  if (Array.isArray(value)) return [value[0] ?? "", value[1] ?? ""];
+  return [value, ""];
+}
+
+function getInputValue(value: string) {
+  return value === "" || Number.isNaN(Number(value)) ? "" : value;
 }

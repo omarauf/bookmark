@@ -9,10 +9,10 @@ export function FileTree() {
   const tree = useQuery(orpc.folder.tree.queryOptions({ input: {} }));
   const folderId = useSearch({ from: "/_authenticated/file-manager/", select: (s) => s.folderId });
 
-  const navigate = useNavigate();
+  const navigate = useNavigate({ from: "/file-manager/" });
   const onClickHandler = (value: string[]) => {
     const lastValue = value[value.length - 1];
-    navigate({ to: ".", search: (s) => ({ ...s, folderId: lastValue }) });
+    navigate({ search: (s) => ({ ...s, folderId: lastValue }) });
   };
 
   const mapped = (tree.data as FolderTree[])?.map(mapFolderTree) ?? [];

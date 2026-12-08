@@ -16,6 +16,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { orpc } from "@/integrations/orpc";
+import type { DataTableFeatures } from "@/lib/data-table-features";
 import { fToNow } from "@/utils/format-time";
 import { JobStatusBadge } from "./job-status-badge";
 
@@ -23,7 +24,7 @@ type Props = {
   onViewLogs: (job: Job) => void;
 };
 
-export function useGetJobTableColumns({ onViewLogs }: Props): ColumnDef<Job>[] {
+export function useGetJobTableColumns({ onViewLogs }: Props): ColumnDef<DataTableFeatures, Job>[] {
   const queryClient = useQueryClient();
 
   const retryMutation = useMutation(
@@ -50,12 +51,12 @@ export function useGetJobTableColumns({ onViewLogs }: Props): ColumnDef<Job>[] {
     }),
   );
 
-  const columns = useMemo<ColumnDef<Job>[]>(
+  const columns = useMemo<ColumnDef<DataTableFeatures, Job>[]>(
     () => [
       {
         id: "id",
         accessorKey: "id",
-        header: ({ column }: { column: Column<Job, unknown> }) => (
+        header: ({ column }: { column: Column<DataTableFeatures, Job, unknown> }) => (
           <DataTableColumnHeader column={column} label="ID" />
         ),
         cell: ({ row }) => (
@@ -72,7 +73,7 @@ export function useGetJobTableColumns({ onViewLogs }: Props): ColumnDef<Job>[] {
       {
         id: "type",
         accessorKey: "type",
-        header: ({ column }: { column: Column<Job, unknown> }) => (
+        header: ({ column }: { column: Column<DataTableFeatures, Job, unknown> }) => (
           <DataTableColumnHeader column={column} label="Type" />
         ),
         cell: ({ cell }) => <div>{cell.getValue<Job["type"]>()}</div>,
@@ -88,7 +89,7 @@ export function useGetJobTableColumns({ onViewLogs }: Props): ColumnDef<Job>[] {
       {
         id: "status",
         accessorKey: "status",
-        header: ({ column }: { column: Column<Job, unknown> }) => (
+        header: ({ column }: { column: Column<DataTableFeatures, Job, unknown> }) => (
           <DataTableColumnHeader column={column} label="Status" />
         ),
         cell: ({ cell }) => <JobStatusBadge status={cell.getValue<Job["status"]>()} />,
@@ -104,7 +105,7 @@ export function useGetJobTableColumns({ onViewLogs }: Props): ColumnDef<Job>[] {
       {
         id: "progress",
         accessorKey: "progress",
-        header: ({ column }: { column: Column<Job, unknown> }) => (
+        header: ({ column }: { column: Column<DataTableFeatures, Job, unknown> }) => (
           <DataTableColumnHeader column={column} label="Progress" />
         ),
         cell: ({ row }) => {
@@ -128,7 +129,7 @@ export function useGetJobTableColumns({ onViewLogs }: Props): ColumnDef<Job>[] {
       {
         id: "attempts",
         accessorKey: "attemptCount",
-        header: ({ column }: { column: Column<Job, unknown> }) => (
+        header: ({ column }: { column: Column<DataTableFeatures, Job, unknown> }) => (
           <DataTableColumnHeader column={column} label="Attempts" />
         ),
         cell: ({ row }) => (
@@ -141,7 +142,7 @@ export function useGetJobTableColumns({ onViewLogs }: Props): ColumnDef<Job>[] {
         id: "error",
         accessorKey: "error",
         maxSize: 20,
-        header: ({ column }: { column: Column<Job, unknown> }) => (
+        header: ({ column }: { column: Column<DataTableFeatures, Job, unknown> }) => (
           <DataTableColumnHeader column={column} label="Error" />
         ),
         cell: ({ cell }) => {
@@ -157,7 +158,7 @@ export function useGetJobTableColumns({ onViewLogs }: Props): ColumnDef<Job>[] {
       {
         id: "retryAt",
         accessorKey: "retryAt",
-        header: ({ column }: { column: Column<Job, unknown> }) => (
+        header: ({ column }: { column: Column<DataTableFeatures, Job, unknown> }) => (
           <DataTableColumnHeader column={column} label="Retry At" />
         ),
         cell: ({ cell }) => {
@@ -168,7 +169,7 @@ export function useGetJobTableColumns({ onViewLogs }: Props): ColumnDef<Job>[] {
       {
         id: "createdAt",
         accessorKey: "createdAt",
-        header: ({ column }: { column: Column<Job, unknown> }) => (
+        header: ({ column }: { column: Column<DataTableFeatures, Job, unknown> }) => (
           <DataTableColumnHeader column={column} label="Created" />
         ),
         cell: ({ cell }) => {
@@ -202,13 +203,13 @@ export function useGetJobTableColumns({ onViewLogs }: Props): ColumnDef<Job>[] {
                 }
               />
               <DropdownMenuContent align="end" className="w-40">
-                <DropdownMenuItem onSelect={() => onViewLogs(job)}>
+                <DropdownMenuItem onClick={() => onViewLogs(job)}>
                   <List className="mr-2 size-4" />
                   View Logs
                 </DropdownMenuItem>
                 {canRetry && (
                   <DropdownMenuItem
-                    onSelect={() => retryMutation.mutate({ id: job.id })}
+                    onClick={() => retryMutation.mutate({ id: job.id })}
                     disabled={retryMutation.isPending}
                   >
                     <RotateCcw className="mr-2 size-4" />
@@ -219,7 +220,7 @@ export function useGetJobTableColumns({ onViewLogs }: Props): ColumnDef<Job>[] {
                   <>
                     <DropdownMenuSeparator />
                     <DropdownMenuItem
-                      onSelect={() => cancelMutation.mutate({ id: job.id })}
+                      onClick={() => cancelMutation.mutate({ id: job.id })}
                       disabled={cancelMutation.isPending}
                       className="text-destructive focus:text-destructive"
                     >

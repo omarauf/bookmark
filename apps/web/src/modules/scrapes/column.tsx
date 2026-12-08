@@ -19,7 +19,8 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { Label } from "@/components/ui/label-2";
 import { orpc } from "@/integrations/orpc";
-import type { DataTableRowAction } from "@/types/data-table";
+import type { DataTableFeatures } from "@/lib/data-table-features";
+import type { DataTableRowAction } from "@/lib/data-table-types";
 import { fNumber, fSize } from "@/utils/format-number";
 import { fDate } from "@/utils/format-time";
 
@@ -27,7 +28,9 @@ type Props = {
   setRowAction: React.Dispatch<React.SetStateAction<DataTableRowAction<Scrape> | undefined>>;
 };
 
-export function useGetScrapeTableColumns({ setRowAction }: Props): ColumnDef<Scrape>[] {
+export function useGetScrapeTableColumns({
+  setRowAction,
+}: Props): ColumnDef<DataTableFeatures, Scrape>[] {
   const queryClient = useQueryClient();
 
   const runScrapeMutation = useMutation(
@@ -53,12 +56,12 @@ export function useGetScrapeTableColumns({ setRowAction }: Props): ColumnDef<Scr
     [runScrapeMutation],
   );
 
-  const columns = useMemo<ColumnDef<Scrape>[]>(
+  const columns = useMemo<ColumnDef<DataTableFeatures, Scrape>[]>(
     () => [
       {
         id: "filename",
         accessorKey: "filename",
-        header: ({ column }: { column: Column<Scrape, unknown> }) => (
+        header: ({ column }: { column: Column<DataTableFeatures, Scrape, unknown> }) => (
           <DataTableColumnHeader column={column} label="File Name" />
         ),
         cell: ({ cell }) => (
@@ -77,7 +80,7 @@ export function useGetScrapeTableColumns({ setRowAction }: Props): ColumnDef<Scr
       {
         id: "platform",
         accessorKey: "platform",
-        header: ({ column }: { column: Column<Scrape, unknown> }) => (
+        header: ({ column }: { column: Column<DataTableFeatures, Scrape, unknown> }) => (
           <DataTableColumnHeader column={column} label="Type" />
         ),
         cell: ({ cell }) => <div>{cell.getValue<Scrape["platform"]>()}</div>,
@@ -93,7 +96,7 @@ export function useGetScrapeTableColumns({ setRowAction }: Props): ColumnDef<Scr
       {
         id: "validPost",
         accessorKey: "validPost",
-        header: ({ column }: { column: Column<Scrape, unknown> }) => (
+        header: ({ column }: { column: Column<DataTableFeatures, Scrape, unknown> }) => (
           <DataTableColumnHeader column={column} label="Valid Post Count" />
         ),
         cell: ({ cell }) => {
@@ -106,7 +109,7 @@ export function useGetScrapeTableColumns({ setRowAction }: Props): ColumnDef<Scr
       {
         id: "size",
         accessorKey: "size",
-        header: ({ column }: { column: Column<Scrape, unknown> }) => (
+        header: ({ column }: { column: Column<DataTableFeatures, Scrape, unknown> }) => (
           <DataTableColumnHeader column={column} label="Size" />
         ),
         cell: ({ cell }) => {
@@ -117,7 +120,7 @@ export function useGetScrapeTableColumns({ setRowAction }: Props): ColumnDef<Scr
       {
         id: "processed",
         accessorKey: "processedAt",
-        header: ({ column }: { column: Column<Scrape, unknown> }) => (
+        header: ({ column }: { column: Column<DataTableFeatures, Scrape, unknown> }) => (
           <DataTableColumnHeader column={column} label="Processed" />
         ),
         cell: ({ cell }) => {
@@ -133,7 +136,7 @@ export function useGetScrapeTableColumns({ setRowAction }: Props): ColumnDef<Scr
       {
         id: "scrapedAt",
         accessorKey: "scrapedAt",
-        header: ({ column }: { column: Column<Scrape, unknown> }) => (
+        header: ({ column }: { column: Column<DataTableFeatures, Scrape, unknown> }) => (
           <DataTableColumnHeader column={column} label="Scraped At" />
         ),
         cell: ({ cell }) => {
@@ -163,11 +166,11 @@ export function useGetScrapeTableColumns({ setRowAction }: Props): ColumnDef<Scr
                 }
               />
               <DropdownMenuContent align="end" className="w-40">
-                <DropdownMenuItem onSelect={() => scrapeFileHandler(row.original.id)}>
+                <DropdownMenuItem onClick={() => scrapeFileHandler(row.original.id)}>
                   Process
                 </DropdownMenuItem>
                 <DropdownMenuSeparator />
-                <DropdownMenuItem onSelect={() => setRowAction({ row, variant: "delete" })}>
+                <DropdownMenuItem onClick={() => setRowAction({ row, variant: "delete" })}>
                   Delete
                   <DropdownMenuShortcut>⌘⌫</DropdownMenuShortcut>
                 </DropdownMenuItem>

@@ -1,6 +1,14 @@
 import { useQuery } from "@tanstack/react-query";
-import { useNavigate, useSearch } from "@tanstack/react-router";
-import { XBreadcrumb } from "@/components/breadcrumb";
+import { Link, useSearch } from "@tanstack/react-router";
+import { Fragment } from "react";
+import {
+  Breadcrumb,
+  BreadcrumbItem,
+  BreadcrumbLink,
+  BreadcrumbList,
+  BreadcrumbPage,
+  BreadcrumbSeparator,
+} from "@/components/ui/breadcrumb";
 import { orpc } from "@/integrations/orpc";
 
 export function FolderBreadcrumb() {
@@ -13,19 +21,31 @@ export function FolderBreadcrumb() {
     }),
   );
 
-  const breadcrumbs = [...(query.data || [])];
-
-  const navigate = useNavigate();
-  const onClickHandler = (value: string) => {
-    const result = value === "" ? undefined : value;
-    navigate({ to: ".", search: (s) => ({ ...s, folderId: result }) });
-  };
+  const breadcrumbs = query.data ?? [];
 
   return (
-    <XBreadcrumb
-      className="border-border border-b p-3"
-      breadcrumbs={breadcrumbs}
-      onClick={onClickHandler}
-    />
+    <Breadcrumb className="border-border border-b p-3">
+      <BreadcrumbList className="flex-nowrap overflow-x-auto whitespace-nowrap">
+        <BreadcrumbItem>
+          <BreadcrumbLink render={<Link to="/" />}>Home</BreadcrumbLink>
+        </BreadcrumbItem>
+        {breadcrumbs.map(({ label, value }, index) => (
+          <Fragment key={value}>
+            <BreadcrumbSeparator />
+            <BreadcrumbItem>
+              {index === breadcrumbs.length - 1 ? (
+                <BreadcrumbPage>{label}</BreadcrumbPage>
+              ) : (
+                <BreadcrumbLink
+                  render={<Link to="/file-manager" search={{ folderId: value || undefined }} />}
+                >
+                  {label}
+                </BreadcrumbLink>
+              )}
+            </BreadcrumbItem>
+          </Fragment>
+        ))}
+      </BreadcrumbList>
+    </Breadcrumb>
   );
 }

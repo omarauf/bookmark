@@ -16,7 +16,7 @@ export function useItem(item: BrowseItem, index: number) {
     id: item.id,
     data: { item },
   });
-  const navigate = useNavigate();
+  const navigate = useNavigate({ from: "/file-manager/" });
 
   const { setNodeRef: setDropRef, isOver } = useDroppable({
     id: item.id,
@@ -59,7 +59,7 @@ export function useItem(item: BrowseItem, index: number) {
   const onDoubleClick = useCallback(
     (item: BrowseItem) => {
       if (item.type === "folder") {
-        navigate({ to: ".", search: (s) => ({ ...s, folderId: item.id }) });
+        navigate({ search: (s) => ({ ...s, folderId: item.id }) });
       }
     },
     [navigate],

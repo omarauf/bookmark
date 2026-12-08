@@ -1,8 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import type { Platform } from "@workspace/contracts/platform";
 import { useCallback } from "react";
-import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
-import { Button } from "@/components/ui/button";
+import { QueryError } from "@/components/query-error";
 import { Skeleton } from "@/components/ui/skeleton";
 import { orpc } from "@/integrations/orpc";
 import { cn } from "@/lib/utils";
@@ -41,24 +40,15 @@ export function ScrapeContent({ id, platform, className }: Props) {
     );
   }
 
-  if (query.isError) {
+  if (!query.data)
     return (
-      <div className={cn("p-6", className)}>
-        <Alert variant="destructive">
-          <AlertTitle>Could not load the scrape file</AlertTitle>
-          <AlertDescription>{query.error.message}</AlertDescription>
-          <Button
-            variant="outline"
-            size="sm"
-            className="mt-2 w-fit"
-            onClick={() => void query.refetch()}
-          >
-            Retry
-          </Button>
-        </Alert>
-      </div>
+      <QueryError
+        title="Couldn't load scrape file"
+        error={query.error}
+        onRetry={() => void query.refetch()}
+        isRetrying={query.isFetching}
+      />
     );
-  }
 
   return <ScrapeTable key={id} rows={query.data} className={className} />;
 }

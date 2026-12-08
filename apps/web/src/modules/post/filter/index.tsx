@@ -39,7 +39,10 @@ export function Filter({ className }: { className?: string }) {
     listeners: {
       onChange({ formApi }) {
         const { rangeData, ...rest } = formApi.state.values;
-        navigate({ to: ".", search: (prev) => ({ ...prev, ...rest, ...rangeData }) });
+        navigate({
+          to: ".",
+          search: (prev: Record<string, unknown>) => ({ ...prev, ...rest, ...rangeData, page: 1 }),
+        });
       },
       onChangeDebounceMs: 500,
     },

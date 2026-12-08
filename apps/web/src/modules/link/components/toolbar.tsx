@@ -20,14 +20,14 @@ export function Toolbar() {
     listeners: {
       onChange({ formApi }) {
         const { q } = formApi.state.values;
-        navigate({ search: (s) => ({ ...s, q }) });
+        navigate({ search: (s) => ({ ...s, q, page: 1 }) });
       },
       onChangeDebounceMs: 300,
     },
   });
 
   const handleViewChange = (newView: "tree" | "table") => {
-    navigate({ search: (s) => ({ ...s, view: newView }) });
+    navigate({ search: (s) => ({ ...s, view: newView, page: 1 }) });
   };
 
   const onRefresh = async () => {

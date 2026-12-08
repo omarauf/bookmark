@@ -1,6 +1,7 @@
 import { useInfiniteQuery } from "@tanstack/react-query";
 import { useSearch } from "@tanstack/react-router";
 import { InfiniteScroll } from "@/components/infinite-scroll";
+import { QueryError } from "@/components/query-error";
 import { orpc } from "@/integrations/orpc";
 import { LinkCard } from "../components/link-card";
 import { LinkContextMenu } from "../components/link-context-menu";
@@ -18,29 +19,36 @@ export function SearchResults() {
     }),
   );
 
-  if (query.isLoading) return <LinkSkeletons folderCount={0} linkCount={12} className="px-4" />;
+  if (query.isPending) return <LinkSkeletons folderCount={0} linkCount={12} className="px-4" />;
 
-  const flatItems = query.data?.pages.flatMap((page) => page.items) || [];
+  if (!query.data)
+    return (
+      <QueryError
+        title="Couldn't load links"
+        error={query.error}
+        onRetry={() => void query.refetch()}
+        isRetrying={query.isFetching}
+      />
+    );
+  const flatItems = query.data.pages.flatMap((page) => page.items);
 
-  const isEmpty = flatItems.length === 0 && !query.isLoading;
+  const isEmpty = flatItems.length === 0;
 
   return (
     <InfiniteScroll
       onLoadMore={query.fetchNextPage}
       hasNextPage={query.hasNextPage}
       isFetchingNextPage={query.isFetchingNextPage}
-      isLoading={query.isLoading}
+      nextPageError={query.isFetchNextPageError ? query.error : null}
       className="p-4"
     >
-      {!query.isLoading && (
-        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6">
-          {flatItems.map((link) => (
-            <LinkContextMenu key={link.id} item={{ type: "link", link }}>
-              <LinkCard link={link} />
-            </LinkContextMenu>
-          ))}
-        </div>
-      )}
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6">
+        {flatItems.map((link) => (
+          <LinkContextMenu key={link.id} item={{ type: "link", link }}>
+            <LinkCard link={link} />
+          </LinkContextMenu>
+        ))}
+      </div>
 
       {isEmpty && q && <SearchEmpty query={q} />}
     </InfiniteScroll>

@@ -4,12 +4,14 @@ import { cn } from "cn";
 type ScrollbarVisibility = "always" | "hover" | "hidden";
 
 type ScrollAreaProps = ScrollAreaPrimitive.Root.Props & {
+  viewportProps?: ScrollAreaPrimitive.Viewport.Props;
   scrollbarVisibility?: ScrollbarVisibility;
 };
 
 function ScrollArea({
   className,
   children,
+  viewportProps,
   scrollbarVisibility = "always",
   ...props
 }: ScrollAreaProps) {
@@ -20,9 +22,11 @@ function ScrollArea({
       {...props}
     >
       <ScrollAreaPrimitive.Viewport
+        {...viewportProps}
         data-slot="scroll-area-viewport"
         className={cn(
           "size-full rounded-[inherit] transition-[color,box-shadow] outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-1",
+          viewportProps?.className,
           scrollbarVisibility === "hidden" && "scrollbar-none [&::-webkit-scrollbar]:hidden",
         )}
       >

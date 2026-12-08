@@ -1,218 +1,244 @@
 "use client";
 
-import type { Column } from "@tanstack/react-table";
+import { type Column, type RowData, Subscribe } from "@tanstack/react-table";
 import { PlusCircle, XCircle } from "lucide-react";
 import * as React from "react";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
+import {
+  InputGroup,
+  InputGroupAddon,
+  InputGroupInput,
+  InputGroupText,
+} from "@/components/ui/input-group";
 import { Label } from "@/components/ui/label";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Separator } from "@/components/ui/separator";
 import { Slider } from "@/components/ui/slider";
-import { cn } from "@/lib/utils";
+import type { DataTableFeatures } from "@/lib/data-table-features";
+import { getRangeFilterBounds, getValidRangeFilterBounds } from "@/lib/data-table-utils";
 
-interface Range {
-  min: number;
-  max: number;
-}
+const INVALID_RING_DELAY_MS = 500;
 
 type RangeValue = [number, number];
 
-function getIsValidRange(value: unknown): value is RangeValue {
-  return (
-    Array.isArray(value) &&
-    value.length === 2 &&
-    typeof value[0] === "number" &&
-    typeof value[1] === "number"
-  );
-}
-
-function parseValuesAsNumbers(value: unknown): RangeValue | undefined {
-  if (
-    Array.isArray(value) &&
-    value.length === 2 &&
-    value.every((v) => (typeof v === "string" || typeof v === "number") && !Number.isNaN(v))
-  ) {
-    return [Number(value[0]), Number(value[1])];
-  }
-
-  return undefined;
-}
-
-interface DataTableSliderFilterProps<TData> {
-  column: Column<TData, unknown>;
+interface DataTableSliderFilterProps<TData extends RowData> {
+  column: Column<DataTableFeatures, TData>;
   title?: string;
 }
 
-export function DataTableSliderFilter<TData>({ column, title }: DataTableSliderFilterProps<TData>) {
+export function DataTableSliderFilter<TData extends RowData>({
+  column,
+  ...props
+}: DataTableSliderFilterProps<TData>) {
+  return (
+    <Subscribe source={column.table.atoms.columnFilters} selector={() => column.getFilterValue()}>
+      {(filterValue) => (
+        <DataTableSliderFilterContent column={column} columnFilterValue={filterValue} {...props} />
+      )}
+    </Subscribe>
+  );
+}
+
+function DataTableSliderFilterContent<TData extends RowData>({
+  column,
+  title = column.columnDef.meta?.label ?? column.id,
+  columnFilterValue: columnFilterValueProp,
+}: DataTableSliderFilterProps<TData> & {
+  columnFilterValue: unknown;
+}) {
   const id = React.useId();
 
-  const columnFilterValue = parseValuesAsNumbers(column.getFilterValue());
+  const meta = column.columnDef.meta;
+  const numberMeta = meta?.variant === "number" ? meta : undefined;
+  const declaredMin = numberMeta?.min;
+  const declaredMax = numberMeta?.max;
+  const unit = numberMeta?.unit;
 
-  const defaultRange = column.columnDef.meta?.range;
-  const unit = column.columnDef.meta?.unit;
+  const [facetedRange, setFacetedRange] = React.useState(() => getFacetedRange(column));
+  const min = declaredMin ?? facetedRange[0];
+  const max = declaredMax ?? facetedRange[1];
+  const step = getRangeStep(min, max);
 
-  const { min, max, step } = React.useMemo<Range & { step: number }>(() => {
-    let minValue = 0;
-    let maxValue = 100;
+  function onOpenChange(open: boolean) {
+    if (open) setFacetedRange(getFacetedRange(column));
+  }
 
-    if (defaultRange && getIsValidRange(defaultRange)) {
-      [minValue, maxValue] = defaultRange;
-    } else {
-      const values = column.getFacetedMinMaxValues();
-      if (values && Array.isArray(values) && values.length === 2) {
-        const [facetMinValue, facetMaxValue] = values;
-        if (typeof facetMinValue === "number" && typeof facetMaxValue === "number") {
-          minValue = facetMinValue;
-          maxValue = facetMaxValue;
-        }
-      }
+  React.useEffect(() => {
+    if (process.env.NODE_ENV === "production") return;
+    if (!column.table.options.manualFiltering) return;
+    if (declaredMin !== undefined && declaredMax !== undefined) return;
+    console.warn(
+      `DataTableSliderFilter: column "${column.id}" is missing \`meta.min\` or \`meta.max\`, so in server mode its bounds only cover the rows on the current page. Set both to the full range of the data.`,
+    );
+  }, [column, declaredMin, declaredMax]);
+
+  const bounds = parseRangeBounds(columnFilterValueProp);
+  const columnFilterValue: RangeValue | undefined = bounds
+    ? [bounds[0] ?? min, bounds[1] ?? max]
+    : undefined;
+  const range: RangeValue = columnFilterValue ?? [min, max];
+  const [drafts, setDrafts] = React.useState<[string | null, string | null]>([null, null]);
+  const [showInvalid, setShowInvalid] = React.useState(false);
+  const invalidTimeoutRef = React.useRef<number | undefined>(undefined);
+
+  React.useEffect(() => () => window.clearTimeout(invalidTimeoutRef.current), []);
+
+  function onInvalidChange(isInvalid: boolean) {
+    window.clearTimeout(invalidTimeoutRef.current);
+    if (!isInvalid) {
+      setShowInvalid(false);
+      return;
     }
-
-    const rangeSize = maxValue - minValue;
-    const step =
-      rangeSize <= 20
-        ? 1
-        : rangeSize <= 100
-          ? Math.ceil(rangeSize / 20)
-          : Math.ceil(rangeSize / 50);
-
-    return { min: minValue, max: maxValue, step };
-  }, [column, defaultRange]);
-
-  const range = React.useMemo((): RangeValue => {
-    return columnFilterValue ?? [min, max];
-  }, [columnFilterValue, min, max]);
+    if (showInvalid) return;
+    invalidTimeoutRef.current = window.setTimeout(
+      () => setShowInvalid(true),
+      INVALID_RING_DELAY_MS,
+    );
+  }
 
   const formatValue = React.useCallback((value: number) => {
-    return value.toLocaleString(undefined, { maximumFractionDigits: 0 });
+    return value.toLocaleString(undefined, { maximumFractionDigits: 2 });
   }, []);
 
-  const onFromInputChange = React.useCallback(
-    (event: React.ChangeEvent<HTMLInputElement>) => {
-      const numValue = Number(event.target.value);
-      if (!Number.isNaN(numValue) && numValue >= min && numValue <= range[1]) {
-        column.setFilterValue([numValue, range[1]]);
-      }
+  const setRangeFilter = React.useCallback(
+    ([start = min, end = max]: [number | undefined, number | undefined]) => {
+      column.setFilterValue(start <= min && end >= max ? undefined : [start, end]);
     },
-    [column, min, range],
+    [column, min, max],
   );
 
-  const onToInputChange = React.useCallback(
-    (event: React.ChangeEvent<HTMLInputElement>) => {
-      const numValue = Number(event.target.value);
-      if (!Number.isNaN(numValue) && numValue <= max && numValue >= range[0]) {
-        column.setFilterValue([range[0], numValue]);
-      }
-    },
-    [column, max, range],
-  );
+  function getInputValues(nextDrafts: [string | null, string | null]): [string, string] {
+    return [nextDrafts[0] ?? range[0].toString(), nextDrafts[1] ?? range[1].toString()];
+  }
 
-  const onSliderValueChange = React.useCallback(
-    (value: number | readonly number[]) => {
-      if (Array.isArray(value) && value.length === 2) {
-        column.setFilterValue([value[0], value[1]]);
-      }
-    },
-    [column],
-  );
+  function onDraftChange(index: 0 | 1, value: string) {
+    const nextDrafts: [string | null, string | null] =
+      index === 0 ? [value, drafts[1]] : [drafts[0], value];
+    setDrafts(nextDrafts);
 
-  const onReset = React.useCallback(
-    (event: React.MouseEvent) => {
-      if (event.target instanceof HTMLDivElement) {
-        event.stopPropagation();
-      }
-      column.setFilterValue(undefined);
-    },
-    [column],
-  );
+    const nextBounds = getValidRangeFilterBounds(getInputValues(nextDrafts), [min, max]);
+    if (nextBounds) setRangeFilter(nextBounds);
+    onInvalidChange(!nextBounds);
+  }
+
+  function onDraftCommit() {
+    if (drafts[0] === null && drafts[1] === null) return;
+
+    setRangeFilter(getRangeFilterBounds(getInputValues(drafts), [min, max]));
+    setDrafts([null, null]);
+    onInvalidChange(false);
+  }
+
+  function onInputsBlur(event: React.FocusEvent<HTMLDivElement>) {
+    if (event.currentTarget.contains(event.relatedTarget)) return;
+    onDraftCommit();
+  }
+
+  function onInputKeyDown(event: React.KeyboardEvent<HTMLInputElement>) {
+    if (event.key === "Enter") onDraftCommit();
+  }
+
+  function onSliderValueChange(value: number | readonly number[]) {
+    if (Array.isArray(value) && value.length === 2) {
+      setDrafts([null, null]);
+      onInvalidChange(false);
+      setRangeFilter([value[0], value[1]]);
+    }
+  }
+
+  function onReset(event: React.MouseEvent) {
+    event.stopPropagation();
+    setDrafts([null, null]);
+    onInvalidChange(false);
+    column.setFilterValue(undefined);
+  }
 
   return (
-    <Popover>
-      <PopoverTrigger
-        render={
-          <Button variant="outline" size="sm" className="border-dashed font-normal">
-            {columnFilterValue ? (
-              <div
-                role="button"
-                aria-label={`Clear ${title} filter`}
-                tabIndex={0}
-                className="rounded-sm opacity-70 transition-opacity hover:opacity-100 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
-                onClick={onReset}
-              >
-                <XCircle />
-              </div>
-            ) : (
-              <PlusCircle />
-            )}
-            <span>{title}</span>
-            {columnFilterValue ? (
-              <>
-                <Separator
-                  orientation="vertical"
-                  className="mx-0.5 data-[orientation=vertical]:h-4"
-                />
-                {formatValue(columnFilterValue[0])} - {formatValue(columnFilterValue[1])}
-                {unit ? ` ${unit}` : ""}
-              </>
-            ) : null}
-          </Button>
-        }
-      />
-      <PopoverContent align="start" className="flex w-auto flex-col gap-4">
+    <Popover onOpenChange={onOpenChange}>
+      <PopoverTrigger render={<Button variant="outline" />}>
+        {columnFilterValue ? (
+          <span
+            aria-hidden="true"
+            className="rounded-sm opacity-70 transition-opacity hover:opacity-100"
+            onClick={onReset}
+          >
+            <XCircle />
+          </span>
+        ) : (
+          <PlusCircle />
+        )}
+        <span>{title}</span>
+        {columnFilterValue ? (
+          <>
+            <Separator
+              orientation="vertical"
+              className="mx-0.5 data-vertical:h-4 data-vertical:self-center"
+            />
+            {formatValue(columnFilterValue[0])} - {formatValue(columnFilterValue[1])}
+            {unit ? ` ${unit}` : ""}
+          </>
+        ) : null}
+      </PopoverTrigger>
+      <PopoverContent
+        aria-label={`${title} filter`}
+        align="start"
+        className="flex w-auto flex-col gap-4"
+      >
         <div className="flex flex-col gap-3">
           <p className="font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70">
             {title}
           </p>
-          <div className="flex items-center gap-4">
+          <div className="flex items-center gap-4" onBlur={onInputsBlur}>
             <Label htmlFor={`${id}-from`} className="sr-only">
               From
             </Label>
-            <div className="relative">
-              <Input
+            <InputGroup className="w-24">
+              <InputGroupInput
                 id={`${id}-from`}
                 type="number"
                 aria-valuemin={min}
                 aria-valuemax={max}
+                aria-invalid={(showInvalid && drafts[0] !== null) || undefined}
                 inputMode="numeric"
                 pattern="[0-9]*"
                 placeholder={min.toString()}
                 min={min}
                 max={max}
-                value={range[0]?.toString()}
-                onChange={onFromInputChange}
-                className={cn("h-8 w-24", unit && "pr-8")}
+                value={drafts[0] ?? range[0].toString()}
+                onChange={(event) => onDraftChange(0, event.target.value)}
+                onKeyDown={onInputKeyDown}
               />
               {unit && (
-                <span className="absolute top-0 right-0 bottom-0 flex items-center rounded-r-md bg-accent px-2 text-muted-foreground text-sm">
-                  {unit}
-                </span>
+                <InputGroupAddon align="inline-end">
+                  <InputGroupText>{unit}</InputGroupText>
+                </InputGroupAddon>
               )}
-            </div>
+            </InputGroup>
             <Label htmlFor={`${id}-to`} className="sr-only">
               to
             </Label>
-            <div className="relative">
-              <Input
+            <InputGroup className="w-24">
+              <InputGroupInput
                 id={`${id}-to`}
                 type="number"
                 aria-valuemin={min}
                 aria-valuemax={max}
+                aria-invalid={(showInvalid && drafts[1] !== null) || undefined}
                 inputMode="numeric"
                 pattern="[0-9]*"
                 placeholder={max.toString()}
                 min={min}
                 max={max}
-                value={range[1]?.toString()}
-                onChange={onToInputChange}
-                className={cn("h-8 w-24", unit && "pr-8")}
+                value={drafts[1] ?? range[1].toString()}
+                onChange={(event) => onDraftChange(1, event.target.value)}
+                onKeyDown={onInputKeyDown}
               />
               {unit && (
-                <span className="absolute top-0 right-0 bottom-0 flex items-center rounded-r-md bg-accent px-2 text-muted-foreground text-sm">
-                  {unit}
-                </span>
+                <InputGroupAddon align="inline-end">
+                  <InputGroupText>{unit}</InputGroupText>
+                </InputGroupAddon>
               )}
-            </div>
+            </InputGroup>
           </div>
           <Label htmlFor={`${id}-slider`} className="sr-only">
             {title} slider
@@ -226,10 +252,46 @@ export function DataTableSliderFilter<TData>({ column, title }: DataTableSliderF
             onValueChange={onSliderValueChange}
           />
         </div>
-        <Button aria-label={`Clear ${title} filter`} variant="outline" size="sm" onClick={onReset}>
+        <Button aria-label={`Clear ${title} filter`} variant="outline" onClick={onReset}>
           Clear
         </Button>
       </PopoverContent>
     </Popover>
   );
+}
+
+function getFacetedRange<TData extends RowData>(
+  column: Column<DataTableFeatures, TData>,
+): RangeValue {
+  const values = column.getFacetedMinMaxValues();
+  if (Array.isArray(values) && values.length === 2) {
+    const [min, max] = values;
+    if (typeof min === "number" && typeof max === "number") return [min, max];
+  }
+  return [0, 100];
+}
+
+function getRangeStep(min: number, max: number) {
+  const rangeSize = max - min;
+  if (rangeSize <= 20) return 1;
+  if (rangeSize <= 100) return Math.ceil(rangeSize / 20);
+  return Math.ceil(rangeSize / 50);
+}
+
+function parseRangeBounds(value: unknown): [number | undefined, number | undefined] | undefined {
+  if (!Array.isArray(value) || value.length !== 2) return undefined;
+
+  const [start, end] = value.map(parseRangeBound);
+  if (start === null || end === null) return undefined;
+  if (start === undefined && end === undefined) return undefined;
+
+  return [start, end];
+}
+
+function parseRangeBound(value: unknown) {
+  if (value === undefined || value === "") return undefined;
+  if (typeof value !== "number" && typeof value !== "string") return null;
+
+  const number = Number(value);
+  return Number.isNaN(number) ? null : number;
 }

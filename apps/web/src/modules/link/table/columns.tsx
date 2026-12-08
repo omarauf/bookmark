@@ -1,4 +1,4 @@
-import { useSuspenseQuery } from "@tanstack/react-query";
+import { useQuery } from "@tanstack/react-query";
 import type { Column, ColumnDef } from "@tanstack/react-table";
 import type { Link } from "@workspace/contracts/views/link";
 import { ExternalLink, Globe, MoreHorizontal, Trash2 } from "lucide-react";
@@ -14,17 +14,18 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { orpc } from "@/integrations/orpc";
-import type { DataTableRowAction } from "@/types/data-table";
+import type { DataTableFeatures } from "@/lib/data-table-features";
+import type { DataTableRowAction } from "@/lib/data-table-types";
 import { fDate } from "@/utils/format-time";
 
 type Props = {
   setRowAction: React.Dispatch<React.SetStateAction<DataTableRowAction<Link> | undefined>>;
 };
 
-export function useLinkTableColumns({ setRowAction }: Props): ColumnDef<Link>[] {
-  const folderQuery = useSuspenseQuery(orpc.link.folderList.queryOptions());
+export function useLinkTableColumns({ setRowAction }: Props): ColumnDef<DataTableFeatures, Link>[] {
+  const folderQuery = useQuery(orpc.link.folderList.queryOptions());
 
-  const columns = useMemo<ColumnDef<Link>[]>(
+  const columns = useMemo<ColumnDef<DataTableFeatures, Link>[]>(
     () => [
       {
         id: "select",
@@ -50,7 +51,7 @@ export function useLinkTableColumns({ setRowAction }: Props): ColumnDef<Link>[] 
       {
         id: "caption",
         accessorKey: "caption",
-        header: ({ column }: { column: Column<Link, unknown> }) => (
+        header: ({ column }: { column: Column<DataTableFeatures, Link, unknown> }) => (
           <DataTableColumnHeader column={column} label="Title" />
         ),
         cell: ({ row }) => {
@@ -90,7 +91,7 @@ export function useLinkTableColumns({ setRowAction }: Props): ColumnDef<Link>[] 
       {
         id: "url",
         accessorKey: "url",
-        header: ({ column }: { column: Column<Link, unknown> }) => (
+        header: ({ column }: { column: Column<DataTableFeatures, Link, unknown> }) => (
           <DataTableColumnHeader column={column} label="URL" />
         ),
         cell: ({ row }) => {
@@ -117,7 +118,7 @@ export function useLinkTableColumns({ setRowAction }: Props): ColumnDef<Link>[] 
       {
         id: "path",
         accessorKey: "path",
-        header: ({ column }: { column: Column<Link, unknown> }) => (
+        header: ({ column }: { column: Column<DataTableFeatures, Link, unknown> }) => (
           <DataTableColumnHeader column={column} label="Path" />
         ),
         cell: ({ row }) => {
@@ -141,7 +142,7 @@ export function useLinkTableColumns({ setRowAction }: Props): ColumnDef<Link>[] 
       {
         id: "addedAt",
         accessorKey: "addedAt",
-        header: ({ column }: { column: Column<Link, unknown> }) => (
+        header: ({ column }: { column: Column<DataTableFeatures, Link, unknown> }) => (
           <DataTableColumnHeader column={column} label="Added" />
         ),
         cell: ({ row }) => {

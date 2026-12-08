@@ -14,7 +14,9 @@ export function getRouter() {
     context: { orpc, queryClient },
 
     defaultNotFoundComponent: () => <div>Not found</div>,
-    defaultErrorComponent: ({ error }) => <div>{`Error: ${error.message}`}</div>,
+    defaultErrorComponent: ({ error }) => (
+      <div>{`Error: ${error instanceof Error ? error.message : String(error)}`}</div>
+    ),
     defaultPendingComponent: () => <Loader className="h-screen w-screen" />,
 
     Wrap: (props: { children: React.ReactNode }) => {

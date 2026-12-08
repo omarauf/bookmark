@@ -1,22 +1,9 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { YoutubeSchemas } from "@workspace/contracts/views/youtube";
-import { Tv } from "lucide-react";
-import { Main } from "@/layout/main";
-import { YoutubeFilter } from "@/modules/youtube/filter";
-import { YoutubeList } from "@/modules/youtube/list";
+import { YoutubePage } from "@/modules/youtube/list/youtube-page";
 
 export const Route = createFileRoute("/_authenticated/youtube/")({
   component: YoutubePage,
   validateSearch: YoutubeSchemas.list.request,
   head: () => ({ meta: [{ title: "Youtube" }] }),
 });
-
-function YoutubePage() {
-  return (
-    <Main layout="fixed" icon={Tv} breadcrumbs={[{ label: "Youtube" }]} className="p-0">
-      <YoutubeFilter />
-
-      <YoutubeList />
-    </Main>
-  );
-}

@@ -1,22 +1,6 @@
-import type { ColumnSort, Row, RowData } from "@tanstack/react-table";
+import type { ColumnSort } from "@tanstack/react-table";
 import type { DataTableConfig } from "@/config/data-table";
 import type { FilterItemSchema } from "@/lib/parsers";
-
-declare module "@tanstack/react-table" {
-  interface TableMeta<TData extends RowData> {
-    queryKeys?: QueryKeys;
-  }
-
-  interface ColumnMeta<TData extends RowData, TValue> {
-    label?: string;
-    placeholder?: string;
-    variant?: FilterVariant;
-    options?: Option[];
-    range?: [number, number];
-    unit?: string;
-    icon?: React.FC<React.SVGProps<SVGSVGElement>>;
-  }
-}
 
 export interface QueryKeys {
   page: string;
@@ -43,9 +27,4 @@ export interface ExtendedColumnSort<TData> extends Omit<ColumnSort, "id"> {
 
 export interface ExtendedColumnFilter<TData> extends FilterItemSchema {
   id: Extract<keyof TData, string>;
-}
-
-export interface DataTableRowAction<TData> {
-  row: Row<TData>;
-  variant: "update" | "delete";
 }

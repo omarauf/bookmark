@@ -1,6 +1,18 @@
-import { flexRender, type Table as TanstackTable } from "@tanstack/react-table";
-import type * as React from "react";
+"use client";
 
+import {
+  type Cell,
+  type ColumnPinningPosition,
+  FlexRender,
+  type Header,
+  type ReactTable,
+  type Row,
+  type RowData,
+  Subscribe,
+  type TableState,
+} from "@tanstack/react-table";
+import { cn } from "cn";
+import * as React from "react";
 import { DataTablePagination } from "@/components/data-table/data-table-pagination";
 import {
   Table,
@@ -10,76 +22,313 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import { getColumnPinningStyle } from "@/lib/data-table";
+import type { DataTableFeatures } from "@/lib/data-table-features";
+import {
+  getAriaSort,
+  getColumnPinningStyle,
+  getColumnSizingStyle,
+  getVisibleSelectedRows,
+} from "@/lib/data-table-utils";
 
-import { cn } from "@/lib/utils";
-
-interface DataTableProps<TData> extends React.ComponentProps<"div"> {
-  table: TanstackTable<TData>;
+interface DataTableProps<TData extends RowData> extends React.ComponentProps<"div"> {
+  table: ReactTable<DataTableFeatures, TData, unknown>;
   actionBar?: React.ReactNode;
+  onEscapeKeyDown?: (event: KeyboardEvent) => void;
+  stickyHeader?: boolean;
+  /** Hide controls for a capped ranking that has no pagination endpoint. */
+  showPagination?: boolean;
+  /** Content shown in a full-width row under a row, e.g. an expanded row; null for none. */
+  renderRowDetail?: (row: Row<DataTableFeatures, TData>) => React.ReactNode;
 }
 
-export function DataTable<TData>({
+export function DataTable<TData extends RowData>({
   table,
   actionBar,
+  onEscapeKeyDown,
+  stickyHeader = false,
+  showPagination = true,
+  renderRowDetail,
   children,
   className,
+  "aria-label": ariaLabel,
+  "aria-labelledby": ariaLabelledBy,
   ...props
 }: DataTableProps<TData>) {
+  function onTableKeyDown(event: React.KeyboardEvent<HTMLDivElement>) {
+    const nativeEvent = event.nativeEvent;
+    if (event.key !== "Escape" || nativeEvent.defaultPrevented) return;
+    if (!(event.target instanceof Node) || !event.currentTarget.contains(event.target)) {
+      return;
+    }
+
+    const isBulkSelectAll = table.atoms.bulkSelectAll.get();
+    const selectedRowIds = getVisibleSelectedRows(table).map((row) => row.id);
+    if (!isBulkSelectAll && selectedRowIds.length === 0) return;
+
+    onEscapeKeyDown?.(nativeEvent);
+    if (nativeEvent.defaultPrevented) return;
+
+    event.preventDefault();
+    if (isBulkSelectAll) {
+      table.clearBulkSelection();
+      return;
+    }
+    table.setRowSelection((prev) => {
+      const next = { ...prev };
+      for (const rowId of selectedRowIds) delete next[rowId];
+      return next;
+    });
+  }
+
   return (
-    <div className={cn("flex w-full flex-col gap-2.5 overflow-auto", className)} {...props}>
+    <div
+      data-slot="data-table"
+      className={cn("flex w-full flex-col gap-2.5 overflow-auto", className)}
+      {...props}
+    >
       {children}
-      <div className="overflow-hidden rounded-md border">
-        <Table>
-          <TableHeader>
-            {table.getHeaderGroups().map((headerGroup) => (
-              <TableRow key={headerGroup.id}>
-                {headerGroup.headers.map((header) => (
-                  <TableHead
-                    key={header.id}
-                    colSpan={header.colSpan}
-                    style={{
-                      ...getColumnPinningStyle({ column: header.column }),
-                    }}
-                  >
-                    {header.isPlaceholder
-                      ? null
-                      : flexRender(header.column.columnDef.header, header.getContext())}
-                  </TableHead>
-                ))}
-              </TableRow>
-            ))}
-          </TableHeader>
-          <TableBody>
-            {table.getRowModel().rows?.length ? (
-              table.getRowModel().rows.map((row) => (
-                <TableRow key={row.id} data-state={row.getIsSelected() && "selected"}>
-                  {row.getVisibleCells().map((cell) => (
-                    <TableCell
-                      key={cell.id}
-                      style={{
-                        ...getColumnPinningStyle({ column: cell.column }),
-                      }}
-                    >
-                      {flexRender(cell.column.columnDef.cell, cell.getContext())}
-                    </TableCell>
-                  ))}
-                </TableRow>
-              ))
-            ) : (
-              <TableRow>
-                <TableCell colSpan={table.getAllColumns().length} className="h-24 text-center">
-                  No results.
-                </TableCell>
-              </TableRow>
-            )}
-          </TableBody>
-        </Table>
+      <div
+        data-tour="table-rows"
+        className={cn(
+          "isolate rounded-md border",
+          stickyHeader
+            ? "min-h-0 scroll-pt-10 overflow-auto *:data-[slot=table-container]:overflow-visible [&:has(thead>tr:nth-child(2))]:scroll-pt-20 [&:has(thead>tr:nth-child(3))]:scroll-pt-30"
+            : "overflow-hidden",
+        )}
+        onKeyDown={onTableKeyDown}
+      >
+        <DataTableLayout table={table} aria-label={ariaLabel} aria-labelledby={ariaLabelledBy}>
+          <DataTableHeader table={table} stickyHeader={stickyHeader} />
+          <DataTableBody table={table} renderRowDetail={renderRowDetail} />
+        </DataTableLayout>
       </div>
       <div className="flex flex-col gap-2.5">
-        <DataTablePagination table={table} />
-        {actionBar && table.getFilteredSelectedRowModel().rows.length > 0 && actionBar}
+        {showPagination && <DataTablePagination table={table} data-tour="table-pagination" />}
+        {actionBar ? <DataTableActionBar table={table} actionBar={actionBar} /> : null}
       </div>
     </div>
   );
+}
+
+interface DataTableLayoutProps<TData extends RowData>
+  extends Pick<React.ComponentProps<"table">, "aria-label" | "aria-labelledby"> {
+  table: ReactTable<DataTableFeatures, TData, unknown>;
+  children: React.ReactNode;
+}
+
+function DataTableLayout<TData extends RowData>({
+  table,
+  children,
+  ...props
+}: DataTableLayoutProps<TData>) {
+  return (
+    <table.Subscribe selector={selectLayoutState}>
+      {() => (
+        <Table className="table-fixed" style={getColumnSizingStyle(table)} {...props}>
+          {children}
+        </Table>
+      )}
+    </table.Subscribe>
+  );
+}
+
+interface DataTableHeaderProps<TData extends RowData> {
+  table: ReactTable<DataTableFeatures, TData, unknown>;
+  stickyHeader: boolean;
+}
+
+function DataTableHeader<TData extends RowData>({
+  table,
+  stickyHeader,
+}: DataTableHeaderProps<TData>) {
+  return (
+    <table.Subscribe selector={selectHeaderState}>
+      {() => (
+        <TableHeader
+          className={cn(
+            stickyHeader &&
+              "sticky top-0 z-30 bg-background [&_th]:shadow-[inset_0_-1px_0_var(--border)] [&_tr]:border-b-0",
+          )}
+        >
+          {table.getHeaderGroups().map((headerGroup) => (
+            <TableRow key={headerGroup.id} className="group/row">
+              {headerGroup.headers.map((header) => (
+                <DataTableHeadCell
+                  key={header.id}
+                  header={header}
+                  pinned={header.column.getIsPinned()}
+                />
+              ))}
+            </TableRow>
+          ))}
+        </TableHeader>
+      )}
+    </table.Subscribe>
+  );
+}
+
+interface DataTableHeadCellProps<TData extends RowData> {
+  header: Header<DataTableFeatures, TData>;
+  pinned: ColumnPinningPosition;
+}
+
+function DataTableHeadCell<TData extends RowData>({
+  header,
+  pinned,
+}: DataTableHeadCellProps<TData>) {
+  return (
+    <Subscribe
+      source={header.column.table.atoms.sorting}
+      selector={(sorting) => getAriaSort(sorting, header.column.id)}
+    >
+      {(ariaSort) => (
+        <TableHead
+          aria-sort={ariaSort}
+          colSpan={header.colSpan}
+          className={getCellClassName(pinned)}
+          style={getColumnPinningStyle(header.column, pinned)}
+        >
+          {header.isPlaceholder ? null : <FlexRender header={header} />}
+        </TableHead>
+      )}
+    </Subscribe>
+  );
+}
+
+function getCellClassName(pinned: ColumnPinningPosition) {
+  return pinned
+    ? "overflow-hidden bg-background transition-colors group-hover/row:bg-[color-mix(in_srgb,var(--muted)_50%,var(--background))] group-has-aria-expanded/row:bg-[color-mix(in_srgb,var(--muted)_50%,var(--background))] group-data-[state=selected]/row:bg-muted"
+    : "overflow-hidden";
+}
+
+interface DataTableBodyProps<TData extends RowData> {
+  table: ReactTable<DataTableFeatures, TData, unknown>;
+  renderRowDetail?: (row: Row<DataTableFeatures, TData>) => React.ReactNode;
+}
+
+function DataTableBody<TData extends RowData>({
+  table,
+  renderRowDetail,
+}: DataTableBodyProps<TData>) {
+  const rows = table.getRowModel().rows;
+
+  if (!rows.length) {
+    return (
+      <Subscribe source={table.atoms.columnVisibility}>
+        {() => (
+          <TableBody>
+            <TableRow>
+              <TableCell
+                colSpan={table.getVisibleLeafColumns().length || 1}
+                className="h-24 text-center"
+              >
+                No results.
+              </TableCell>
+            </TableRow>
+          </TableBody>
+        )}
+      </Subscribe>
+    );
+  }
+
+  return (
+    <TableBody>
+      {rows.map((row) => (
+        <DataTableRow key={row.id} row={row} renderRowDetail={renderRowDetail} />
+      ))}
+    </TableBody>
+  );
+}
+
+interface DataTableActionBarProps<TData extends RowData> {
+  table: ReactTable<DataTableFeatures, TData, unknown>;
+  actionBar: React.ReactNode;
+}
+
+function DataTableActionBar<TData extends RowData>({
+  table,
+  actionBar,
+}: DataTableActionBarProps<TData>) {
+  return (
+    <table.Subscribe selector={() => table.getBulkSelection().count > 0}>
+      {(hasSelection) => (hasSelection ? actionBar : null)}
+    </table.Subscribe>
+  );
+}
+
+interface DataTableRowProps<TData extends RowData> {
+  row: Row<DataTableFeatures, TData>;
+  renderRowDetail?: (row: Row<DataTableFeatures, TData>) => React.ReactNode;
+}
+
+const DataTableRow = React.memo(DataTableRowImpl) as typeof DataTableRowImpl;
+
+function DataTableRowImpl<TData extends RowData>({
+  row,
+  renderRowDetail,
+}: DataTableRowProps<TData>) {
+  const detail = renderRowDetail?.(row);
+  return (
+    <Subscribe
+      source={row.table.store}
+      selector={(state) => ({
+        columnOrder: state.columnOrder,
+        columnPinning: state.columnPinning,
+        columnVisibility: state.columnVisibility,
+        isSelected: state.bulkSelectAll || state.rowSelection[row.id] === true,
+      })}
+    >
+      {({ isSelected }) => (
+        <>
+          <TableRow data-state={isSelected ? "selected" : undefined} className="group/row">
+            {row.getVisibleCells().map((cell) => (
+              <DataTableCell key={cell.id} cell={cell} pinned={cell.column.getIsPinned()} />
+            ))}
+          </TableRow>
+          {detail != null && detail !== false && (
+            <TableRow className="hover:bg-transparent">
+              <TableCell colSpan={row.getVisibleCells().length} className="bg-muted/40 p-0">
+                {detail}
+              </TableCell>
+            </TableRow>
+          )}
+        </>
+      )}
+    </Subscribe>
+  );
+}
+
+interface DataTableCellProps<TData extends RowData> {
+  cell: Cell<DataTableFeatures, TData>;
+  pinned: ColumnPinningPosition;
+}
+
+const DataTableCell = React.memo(DataTableCellImpl) as typeof DataTableCellImpl;
+
+function DataTableCellImpl<TData extends RowData>({ cell, pinned }: DataTableCellProps<TData>) {
+  return (
+    <TableCell
+      className={getCellClassName(pinned)}
+      style={getColumnPinningStyle(cell.column, pinned)}
+    >
+      <FlexRender cell={cell} />
+    </TableCell>
+  );
+}
+
+function selectLayoutState(state: TableState<DataTableFeatures>) {
+  return {
+    columnOrder: state.columnOrder,
+    columnPinning: state.columnPinning,
+    columnSizing: state.columnSizing,
+    columnVisibility: state.columnVisibility,
+  };
+}
+
+function selectHeaderState(state: TableState<DataTableFeatures>) {
+  return {
+    columnOrder: state.columnOrder,
+    columnPinning: state.columnPinning,
+    columnVisibility: state.columnVisibility,
+  };
 }

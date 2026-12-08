@@ -1,5 +1,4 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import type { Row } from "@tanstack/react-table";
 import type { Scrape } from "@workspace/contracts/scrape";
 import { Loader, Trash } from "lucide-react";
 import { toast } from "sonner";
@@ -28,7 +27,7 @@ import { useMediaQuery } from "@/hooks/use-media-query";
 import { orpc } from "@/integrations/orpc";
 
 interface Props {
-  scrapes: Row<Scrape>["original"][];
+  scrapes: Scrape[];
   showTrigger?: boolean;
   onSuccess?: () => void;
   open?: boolean;

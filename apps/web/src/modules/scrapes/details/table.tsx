@@ -1,14 +1,6 @@
-import {
-  type ColumnDef,
-  flexRender,
-  getCoreRowModel,
-  getFilteredRowModel,
-  getPaginationRowModel,
-  getSortedRowModel,
-  useReactTable,
-} from "@tanstack/react-table";
+import { type ColumnDef, FlexRender } from "@tanstack/react-table";
 import { ChevronLeft, ChevronRight } from "lucide-react";
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { DataTableColumnHeader } from "@/components/data-table/data-table-column-header";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -21,11 +13,13 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
+import { useDataTable } from "@/hooks/use-data-table";
+import type { DataTableFeatures } from "@/lib/data-table-features";
 import { cn } from "@/lib/utils";
 import type { ScrapeRow } from "./parse";
 import { ScrapeRowSheet } from "./row-sheet";
 
-const columns: ColumnDef<ScrapeRow>[] = [
+const columns: ColumnDef<DataTableFeatures, ScrapeRow>[] = [
   {
     accessorKey: "index",
     header: "Row",
@@ -71,23 +65,21 @@ type Props = {
 export function ScrapeTable({ rows, className }: Props) {
   const [filter, setFilter] = useState("");
   const [selectedRow, setSelectedRow] = useState<ScrapeRow>();
-  const table = useReactTable({
-    data: rows,
+  const filteredRows = useMemo(() => {
+    const term = filter.toLowerCase();
+    return term ? rows.filter((row) => row.searchText.includes(term)) : rows;
+  }, [rows, filter]);
+  const { table } = useDataTable({
+    mode: "client",
+    data: filteredRows,
     columns,
     enableHiding: false,
-    state: { globalFilter: filter },
-    onGlobalFilterChange: setFilter,
-    globalFilterFn: (row, _columnId, value: string) =>
-      row.original.searchText.includes(value.toLowerCase()),
+    enableGlobalFilter: false,
     getRowId: (row) => row.path,
-    getCoreRowModel: getCoreRowModel(),
-    getFilteredRowModel: getFilteredRowModel(),
-    getSortedRowModel: getSortedRowModel(),
-    getPaginationRowModel: getPaginationRowModel(),
-    initialState: { pagination: { pageSize: 50 } },
+    initialState: { pagination: { pageIndex: 0, pageSize: 50 } },
   });
-  const count = table.getFilteredRowModel().rows.length;
-  const { pageIndex, pageSize } = table.getState().pagination;
+  const count = filteredRows.length;
+  const { pageIndex, pageSize } = table.atoms.pagination.get();
   const firstRow = count ? pageIndex * pageSize + 1 : 0;
   const lastRow = Math.min((pageIndex + 1) * pageSize, count);
 
@@ -128,9 +120,7 @@ export function ScrapeTable({ rows, className }: Props) {
                       key={header.id}
                       className="text-muted-foreground text-xs first:w-12 first:pl-0 last:pr-0"
                     >
-                      {header.isPlaceholder
-                        ? null
-                        : flexRender(header.column.columnDef.header, header.getContext())}
+                      {header.isPlaceholder ? null : <FlexRender header={header} />}
                     </TableHead>
                   ))}
                 </TableRow>
@@ -160,7 +150,7 @@ export function ScrapeTable({ rows, className }: Props) {
                         cell.column.id === "index" && "text-muted-foreground text-xs tabular-nums",
                       )}
                     >
-                      {flexRender(cell.column.columnDef.cell, cell.getContext())}
+                      <FlexRender cell={cell} />
                     </TableCell>
                   ))}
                 </TableRow>
@@ -185,7 +175,7 @@ export function ScrapeTable({ rows, className }: Props) {
           {firstRow.toLocaleString()}–{lastRow.toLocaleString()} of {count.toLocaleString()}
         </span>
         <span className="text-xs tabular-nums">
-          Page {count ? table.getState().pagination.pageIndex + 1 : 0} of {table.getPageCount()}
+          Page {count ? pageIndex + 1 : 0} of {table.getPageCount()}
         </span>
         <Button
           variant="ghost"

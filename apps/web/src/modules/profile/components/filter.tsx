@@ -14,7 +14,7 @@ type Props = {
 
 export function ProfileFilter({ className }: Props) {
   const search = useSearch({ from: "/_authenticated/profiles/" });
-  const navigate = useNavigate();
+  const navigate = useNavigate({ from: "/profiles/" });
 
   const filterData = ProfileSchemas.filter.safeParse(search);
 
@@ -23,7 +23,7 @@ export function ProfileFilter({ className }: Props) {
     listeners: {
       onChange({ formApi }) {
         const { ...rest } = formApi.state.values;
-        navigate({ to: ".", search: (prev) => ({ ...prev, ...rest, page: 1 }) });
+        navigate({ search: (prev) => ({ ...prev, ...rest, page: 1 }) });
       },
       onChangeDebounceMs: 500,
     },

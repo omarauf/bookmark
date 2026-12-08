@@ -23,7 +23,8 @@ export function useItems() {
     [items],
   );
 
-  return { items, getItemData, getItemsData };
+  const { data, isPending, error, isFetching, refetch } = browseListQuery;
+  return { items, getItemData, getItemsData, data, isPending, error, isFetching, refetch };
 }
 
 function mapToItem(folders: Folder[] = [], files: File[] = []): BrowseItem[] {

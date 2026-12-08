@@ -1,35 +1,15 @@
-import { useQuery } from "@tanstack/react-query";
-import { useSearch } from "@tanstack/react-router";
-import type { CollectionTree } from "@workspace/contracts/collection";
+import type { Collection, CollectionTree } from "@workspace/contracts/collection";
 import { ChevronDown, ChevronRight } from "lucide-react";
 import { useState } from "react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { orpc } from "@/integrations/orpc";
-import { EmptyCollections } from "./components/empty";
 import { CreateCollectionDialog } from "./dialogs/create";
 import { DeleteCollectionDialog } from "./dialogs/delete";
 import { UpdateCollectionDialog } from "./dialogs/update";
 import { listToTree } from "./utils";
 
-export function RenderCollectionTree() {
-  const { search } = useSearch({ from: "/_authenticated/collections/" });
-  const query = useQuery(orpc.collection.all.queryOptions({ input: { search } }));
-
-  if (query.isLoading) {
-    return <div>Loading...</div>;
-  }
-
-  if (query.isError) {
-    return <div>Error: {query.error.message}</div>;
-  }
-
-  const collections = query.data;
-  const nodes = collections ? listToTree(collections) : [];
-
-  if (nodes.length === 0) {
-    return <EmptyCollections />;
-  }
+export function RenderCollectionTree({ collections }: { collections: Collection[] }) {
+  const nodes = listToTree(collections);
 
   return (
     <div className="space-y-2">

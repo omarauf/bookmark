@@ -5,11 +5,11 @@ import { cn } from "@/lib/utils";
 
 export function ProfileViewToggle() {
   const search = useSearch({ from: "/_authenticated/profiles/" });
-  const navigate = useNavigate();
+  const navigate = useNavigate({ from: "/profiles/" });
   const view = search.view ?? "card";
 
   const setView = (v: "card" | "table") => {
-    navigate({ to: ".", search: (prev) => ({ ...prev, view: v }) });
+    navigate({ search: (prev) => ({ ...prev, view: v, page: 1 }) });
   };
 
   return (

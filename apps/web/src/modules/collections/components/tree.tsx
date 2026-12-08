@@ -15,7 +15,10 @@ type Props = {
 
 export function CollectionTree({ className }: Props) {
   const [search, setSearch] = useState("");
-  const defaultPath = useSearch({ strict: false, select: (s) => s.collectionPath || "" });
+  const defaultPath = useSearch({
+    from: "/_authenticated/posts",
+    select: (s) => s.collectionPath || "",
+  });
   const { data, onClickHandler, pathArray, currentNode } = useCollection({
     defaultPath,
     depth: 100,
@@ -27,7 +30,10 @@ export function CollectionTree({ className }: Props) {
 
   const onClick = (value: string[]) => {
     const lastValue = value[value.length - 1];
-    navigate({ to: ".", search: (s) => ({ ...s, collectionPath: lastValue }) });
+    navigate({
+      to: ".",
+      search: (s: Record<string, unknown>) => ({ ...s, collectionPath: lastValue }),
+    });
     onClickHandler(lastValue);
   };
 

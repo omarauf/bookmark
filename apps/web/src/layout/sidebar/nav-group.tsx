@@ -26,9 +26,6 @@ import {
 import { cn } from "@/lib/utils";
 import type { NavGroup as NavGroupProps, NavItem } from "./nav-data";
 
-const activeClassName =
-  "data-active:bg-transparent data-active:bg-linear-to-r data-active:from-primary/12 data-active:to-transparent data-active:text-primary dark:data-active:from-primary/25 dark:data-active:text-sidebar-accent-foreground";
-
 export function NavGroup({ title, url, tone, items }: NavGroupProps) {
   const { state, isMobile, setOpenMobile } = useSidebar();
   const href = useLocation({ select: (location) => location.href });
@@ -75,7 +72,6 @@ function SidebarMenuLink({ item, href }: { item: NavItem; href: string }) {
         render={<Link to={item.url} onClick={() => setOpenMobile(false)} />}
         isActive={checkIsActive(href, item)}
         tooltip={item.title}
-        className={activeClassName}
       >
         {item.icon && <item.icon />}
         <span>{item.title}</span>
@@ -123,7 +119,6 @@ function SidebarMenuCollapsible({ item, href }: { item: NavItem; href: string })
               <SidebarMenuSubButton
                 render={<Link to={subItem.url} onClick={() => setOpenMobile(false)} />}
                 isActive={checkIsActive(href, subItem)}
-                className={activeClassName}
               >
                 {subItem.icon && <subItem.icon />}
                 <span>{subItem.title}</span>
@@ -144,13 +139,7 @@ function SidebarMenuCollapsedDropdown({ item, href }: { item: NavItem; href: str
     <SidebarMenuItem>
       <DropdownMenu>
         <DropdownMenuTrigger
-          render={
-            <SidebarMenuButton
-              tooltip={item.title}
-              isActive={checkIsActive(href, item)}
-              className={activeClassName}
-            />
-          }
+          render={<SidebarMenuButton tooltip={item.title} isActive={checkIsActive(href, item)} />}
         >
           {item.icon && <item.icon />}
           <span>{item.title}</span>

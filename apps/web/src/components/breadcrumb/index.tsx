@@ -66,8 +66,7 @@ function Item({
   isLast: boolean;
   value?: LinkProps["to"];
 }) {
-  if (value === undefined || isLast)
-    return <BreadcrumbPage className="text-primary">{label}</BreadcrumbPage>;
+  if (value === undefined || isLast) return <BreadcrumbPage>{label}</BreadcrumbPage>;
 
   return (
     <BreadcrumbLink

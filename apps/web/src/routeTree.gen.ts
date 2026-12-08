@@ -10,70 +10,40 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
-import { Route as AuthenticatedIndexRouteImport } from './routes/_authenticated/index'
-import { Route as AuthSignInRouteImport } from './routes/_auth/sign-in'
-import { Route as errors503RouteImport } from './routes/(errors)/503'
-import { Route as errors500RouteImport } from './routes/(errors)/500'
-import { Route as errors404RouteImport } from './routes/(errors)/404'
-import { Route as errors403RouteImport } from './routes/(errors)/403'
 import { Route as errors401RouteImport } from './routes/(errors)/401'
+import { Route as errors403RouteImport } from './routes/(errors)/403'
+import { Route as errors404RouteImport } from './routes/(errors)/404'
+import { Route as errors500RouteImport } from './routes/(errors)/500'
+import { Route as errors503RouteImport } from './routes/(errors)/503'
+import { Route as AuthSignInRouteImport } from './routes/_auth/sign-in'
+import { Route as AuthenticatedIndexRouteImport } from './routes/_authenticated/index'
 import { Route as AuthenticatedPostsRouteRouteImport } from './routes/_authenticated/posts/route'
-import { Route as AuthenticatedYoutubeIndexRouteImport } from './routes/_authenticated/youtube/index'
-import { Route as AuthenticatedUsersIndexRouteImport } from './routes/_authenticated/users/index'
-import { Route as AuthenticatedTagsIndexRouteImport } from './routes/_authenticated/tags/index'
-import { Route as AuthenticatedScrapesIndexRouteImport } from './routes/_authenticated/scrapes/index'
-import { Route as AuthenticatedProfilesIndexRouteImport } from './routes/_authenticated/profiles/index'
-import { Route as AuthenticatedPostsIndexRouteImport } from './routes/_authenticated/posts/index'
-import { Route as AuthenticatedLinksIndexRouteImport } from './routes/_authenticated/links/index'
-import { Route as AuthenticatedJobsIndexRouteImport } from './routes/_authenticated/jobs/index'
-import { Route as AuthenticatedImdbIndexRouteImport } from './routes/_authenticated/imdb/index'
-import { Route as AuthenticatedFileManagerIndexRouteImport } from './routes/_authenticated/file-manager/index'
-import { Route as AuthenticatedCollectionsIndexRouteImport } from './routes/_authenticated/collections/index'
 import { Route as AuthenticatedAnimeIndexRouteImport } from './routes/_authenticated/anime/index'
-import { Route as AuthenticatedScrapesIdRouteImport } from './routes/_authenticated/scrapes/$id'
-import { Route as AuthenticatedProfilesIdRouteImport } from './routes/_authenticated/profiles/$id'
-import { Route as AuthenticatedPostsTwitterRouteImport } from './routes/_authenticated/posts/twitter'
-import { Route as AuthenticatedPostsTiktokRouteImport } from './routes/_authenticated/posts/tiktok'
-import { Route as AuthenticatedJobsDownloadsRouteImport } from './routes/_authenticated/jobs/downloads'
-import { Route as AuthenticatedJobsIdRouteImport } from './routes/_authenticated/jobs/$id'
 import { Route as AuthenticatedAssetsFormRouteImport } from './routes/_authenticated/assets/form'
+import { Route as AuthenticatedCollectionsIndexRouteImport } from './routes/_authenticated/collections/index'
+import { Route as AuthenticatedFileManagerIndexRouteImport } from './routes/_authenticated/file-manager/index'
+import { Route as AuthenticatedImdbIndexRouteImport } from './routes/_authenticated/imdb/index'
+import { Route as AuthenticatedJobsIndexRouteImport } from './routes/_authenticated/jobs/index'
+import { Route as AuthenticatedJobsIdRouteImport } from './routes/_authenticated/jobs/$id'
+import { Route as AuthenticatedJobsDownloadsRouteImport } from './routes/_authenticated/jobs/downloads'
+import { Route as AuthenticatedLinksIndexRouteImport } from './routes/_authenticated/links/index'
+import { Route as AuthenticatedPostsIndexRouteImport } from './routes/_authenticated/posts/index'
+import { Route as AuthenticatedPostsTiktokRouteImport } from './routes/_authenticated/posts/tiktok'
+import { Route as AuthenticatedPostsTwitterRouteImport } from './routes/_authenticated/posts/twitter'
+import { Route as AuthenticatedProfilesIndexRouteImport } from './routes/_authenticated/profiles/index'
+import { Route as AuthenticatedProfilesIdRouteImport } from './routes/_authenticated/profiles/$id'
+import { Route as AuthenticatedScrapesIndexRouteImport } from './routes/_authenticated/scrapes/index'
+import { Route as AuthenticatedScrapesIdRouteImport } from './routes/_authenticated/scrapes/$id'
+import { Route as AuthenticatedTagsIndexRouteImport } from './routes/_authenticated/tags/index'
+import { Route as AuthenticatedUsersIndexRouteImport } from './routes/_authenticated/users/index'
+import { Route as AuthenticatedYoutubeIndexRouteImport } from './routes/_authenticated/youtube/index'
 import { Route as AuthenticatedPostsInstagramIndexRouteImport } from './routes/_authenticated/posts/instagram/index'
-import { Route as AuthenticatedPostsInstagramVirtualWindowRouteImport } from './routes/_authenticated/posts/instagram/virtual-window'
-import { Route as AuthenticatedPostsInstagramVirtualRouteImport } from './routes/_authenticated/posts/instagram/virtual'
 import { Route as AuthenticatedPostsInstagramTempRouteImport } from './routes/_authenticated/posts/instagram/temp'
+import { Route as AuthenticatedPostsInstagramVirtualRouteImport } from './routes/_authenticated/posts/instagram/virtual'
+import { Route as AuthenticatedPostsInstagramVirtualWindowRouteImport } from './routes/_authenticated/posts/instagram/virtual-window'
 
 const AuthenticatedRouteRoute = AuthenticatedRouteRouteImport.update({
   id: '/_authenticated',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const AuthenticatedIndexRoute = AuthenticatedIndexRouteImport.update({
-  id: '/',
-  path: '/',
-  getParentRoute: () => AuthenticatedRouteRoute,
-} as any)
-const AuthSignInRoute = AuthSignInRouteImport.update({
-  id: '/_auth/sign-in',
-  path: '/sign-in',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const errors503Route = errors503RouteImport.update({
-  id: '/(errors)/503',
-  path: '/503',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const errors500Route = errors500RouteImport.update({
-  id: '/(errors)/500',
-  path: '/500',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const errors404Route = errors404RouteImport.update({
-  id: '/(errors)/404',
-  path: '/404',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const errors403Route = errors403RouteImport.update({
-  id: '/(errors)/403',
-  path: '/403',
   getParentRoute: () => rootRouteImport,
 } as any)
 const errors401Route = errors401RouteImport.update({
@@ -81,25 +51,115 @@ const errors401Route = errors401RouteImport.update({
   path: '/401',
   getParentRoute: () => rootRouteImport,
 } as any)
+const errors403Route = errors403RouteImport.update({
+  id: '/(errors)/403',
+  path: '/403',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const errors404Route = errors404RouteImport.update({
+  id: '/(errors)/404',
+  path: '/404',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const errors500Route = errors500RouteImport.update({
+  id: '/(errors)/500',
+  path: '/500',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const errors503Route = errors503RouteImport.update({
+  id: '/(errors)/503',
+  path: '/503',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AuthSignInRoute = AuthSignInRouteImport.update({
+  id: '/_auth/sign-in',
+  path: '/sign-in',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AuthenticatedIndexRoute = AuthenticatedIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
 const AuthenticatedPostsRouteRoute = AuthenticatedPostsRouteRouteImport.update({
   id: '/posts',
   path: '/posts',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
-const AuthenticatedYoutubeIndexRoute =
-  AuthenticatedYoutubeIndexRouteImport.update({
-    id: '/youtube/',
-    path: '/youtube/',
-    getParentRoute: () => AuthenticatedRouteRoute,
-  } as any)
-const AuthenticatedUsersIndexRoute = AuthenticatedUsersIndexRouteImport.update({
-  id: '/users/',
-  path: '/users/',
+const AuthenticatedAnimeIndexRoute = AuthenticatedAnimeIndexRouteImport.update({
+  id: '/anime/',
+  path: '/anime/',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
-const AuthenticatedTagsIndexRoute = AuthenticatedTagsIndexRouteImport.update({
-  id: '/tags/',
-  path: '/tags/',
+const AuthenticatedAssetsFormRoute = AuthenticatedAssetsFormRouteImport.update({
+  id: '/assets/form',
+  path: '/assets/form',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedCollectionsIndexRoute =
+  AuthenticatedCollectionsIndexRouteImport.update({
+    id: '/collections/',
+    path: '/collections/',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedFileManagerIndexRoute =
+  AuthenticatedFileManagerIndexRouteImport.update({
+    id: '/file-manager/',
+    path: '/file-manager/',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedImdbIndexRoute = AuthenticatedImdbIndexRouteImport.update({
+  id: '/imdb/',
+  path: '/imdb/',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedJobsIndexRoute = AuthenticatedJobsIndexRouteImport.update({
+  id: '/jobs/',
+  path: '/jobs/',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedJobsIdRoute = AuthenticatedJobsIdRouteImport.update({
+  id: '/jobs/$id',
+  path: '/jobs/$id',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedJobsDownloadsRoute =
+  AuthenticatedJobsDownloadsRouteImport.update({
+    id: '/jobs/downloads',
+    path: '/jobs/downloads',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedLinksIndexRoute = AuthenticatedLinksIndexRouteImport.update({
+  id: '/links/',
+  path: '/links/',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedPostsIndexRoute = AuthenticatedPostsIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => AuthenticatedPostsRouteRoute,
+} as any)
+const AuthenticatedPostsTiktokRoute =
+  AuthenticatedPostsTiktokRouteImport.update({
+    id: '/tiktok',
+    path: '/tiktok',
+    getParentRoute: () => AuthenticatedPostsRouteRoute,
+  } as any)
+const AuthenticatedPostsTwitterRoute =
+  AuthenticatedPostsTwitterRouteImport.update({
+    id: '/twitter',
+    path: '/twitter',
+    getParentRoute: () => AuthenticatedPostsRouteRoute,
+  } as any)
+const AuthenticatedProfilesIndexRoute =
+  AuthenticatedProfilesIndexRouteImport.update({
+    id: '/profiles/',
+    path: '/profiles/',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedProfilesIdRoute = AuthenticatedProfilesIdRouteImport.update({
+  id: '/profiles/$id',
+  path: '/profiles/$id',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
 const AuthenticatedScrapesIndexRoute =
@@ -108,97 +168,37 @@ const AuthenticatedScrapesIndexRoute =
     path: '/scrapes/',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
-const AuthenticatedProfilesIndexRoute =
-  AuthenticatedProfilesIndexRouteImport.update({
-    id: '/profiles/',
-    path: '/profiles/',
-    getParentRoute: () => AuthenticatedRouteRoute,
-  } as any)
-const AuthenticatedPostsIndexRoute = AuthenticatedPostsIndexRouteImport.update({
-  id: '/',
-  path: '/',
-  getParentRoute: () => AuthenticatedPostsRouteRoute,
-} as any)
-const AuthenticatedLinksIndexRoute = AuthenticatedLinksIndexRouteImport.update({
-  id: '/links/',
-  path: '/links/',
-  getParentRoute: () => AuthenticatedRouteRoute,
-} as any)
-const AuthenticatedJobsIndexRoute = AuthenticatedJobsIndexRouteImport.update({
-  id: '/jobs/',
-  path: '/jobs/',
-  getParentRoute: () => AuthenticatedRouteRoute,
-} as any)
-const AuthenticatedImdbIndexRoute = AuthenticatedImdbIndexRouteImport.update({
-  id: '/imdb/',
-  path: '/imdb/',
-  getParentRoute: () => AuthenticatedRouteRoute,
-} as any)
-const AuthenticatedFileManagerIndexRoute =
-  AuthenticatedFileManagerIndexRouteImport.update({
-    id: '/file-manager/',
-    path: '/file-manager/',
-    getParentRoute: () => AuthenticatedRouteRoute,
-  } as any)
-const AuthenticatedCollectionsIndexRoute =
-  AuthenticatedCollectionsIndexRouteImport.update({
-    id: '/collections/',
-    path: '/collections/',
-    getParentRoute: () => AuthenticatedRouteRoute,
-  } as any)
-const AuthenticatedAnimeIndexRoute = AuthenticatedAnimeIndexRouteImport.update({
-  id: '/anime/',
-  path: '/anime/',
-  getParentRoute: () => AuthenticatedRouteRoute,
-} as any)
 const AuthenticatedScrapesIdRoute = AuthenticatedScrapesIdRouteImport.update({
   id: '/scrapes/$id',
   path: '/scrapes/$id',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
-const AuthenticatedProfilesIdRoute = AuthenticatedProfilesIdRouteImport.update({
-  id: '/profiles/$id',
-  path: '/profiles/$id',
+const AuthenticatedTagsIndexRoute = AuthenticatedTagsIndexRouteImport.update({
+  id: '/tags/',
+  path: '/tags/',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
-const AuthenticatedPostsTwitterRoute =
-  AuthenticatedPostsTwitterRouteImport.update({
-    id: '/twitter',
-    path: '/twitter',
-    getParentRoute: () => AuthenticatedPostsRouteRoute,
-  } as any)
-const AuthenticatedPostsTiktokRoute =
-  AuthenticatedPostsTiktokRouteImport.update({
-    id: '/tiktok',
-    path: '/tiktok',
-    getParentRoute: () => AuthenticatedPostsRouteRoute,
-  } as any)
-const AuthenticatedJobsDownloadsRoute =
-  AuthenticatedJobsDownloadsRouteImport.update({
-    id: '/jobs/downloads',
-    path: '/jobs/downloads',
+const AuthenticatedUsersIndexRoute = AuthenticatedUsersIndexRouteImport.update({
+  id: '/users/',
+  path: '/users/',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedYoutubeIndexRoute =
+  AuthenticatedYoutubeIndexRouteImport.update({
+    id: '/youtube/',
+    path: '/youtube/',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
-const AuthenticatedJobsIdRoute = AuthenticatedJobsIdRouteImport.update({
-  id: '/jobs/$id',
-  path: '/jobs/$id',
-  getParentRoute: () => AuthenticatedRouteRoute,
-} as any)
-const AuthenticatedAssetsFormRoute = AuthenticatedAssetsFormRouteImport.update({
-  id: '/assets/form',
-  path: '/assets/form',
-  getParentRoute: () => AuthenticatedRouteRoute,
-} as any)
 const AuthenticatedPostsInstagramIndexRoute =
   AuthenticatedPostsInstagramIndexRouteImport.update({
     id: '/instagram/',
     path: '/instagram/',
     getParentRoute: () => AuthenticatedPostsRouteRoute,
   } as any)
-const AuthenticatedPostsInstagramVirtualWindowRoute =
-  AuthenticatedPostsInstagramVirtualWindowRouteImport.update({
-    id: '/instagram/virtual-window',
-    path: '/instagram/virtual-window',
+const AuthenticatedPostsInstagramTempRoute =
+  AuthenticatedPostsInstagramTempRouteImport.update({
+    id: '/instagram/temp',
+    path: '/instagram/temp',
     getParentRoute: () => AuthenticatedPostsRouteRoute,
   } as any)
 const AuthenticatedPostsInstagramVirtualRoute =
@@ -207,10 +207,10 @@ const AuthenticatedPostsInstagramVirtualRoute =
     path: '/instagram/virtual',
     getParentRoute: () => AuthenticatedPostsRouteRoute,
   } as any)
-const AuthenticatedPostsInstagramTempRoute =
-  AuthenticatedPostsInstagramTempRouteImport.update({
-    id: '/instagram/temp',
-    path: '/instagram/temp',
+const AuthenticatedPostsInstagramVirtualWindowRoute =
+  AuthenticatedPostsInstagramVirtualWindowRouteImport.update({
+    id: '/instagram/virtual-window',
+    path: '/instagram/virtual-window',
     getParentRoute: () => AuthenticatedPostsRouteRoute,
   } as any)
 
@@ -435,39 +435,11 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedRouteRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/_authenticated/': {
-      id: '/_authenticated/'
-      path: '/'
-      fullPath: '/'
-      preLoaderRoute: typeof AuthenticatedIndexRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
-    }
-    '/_auth/sign-in': {
-      id: '/_auth/sign-in'
-      path: '/sign-in'
-      fullPath: '/sign-in'
-      preLoaderRoute: typeof AuthSignInRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/(errors)/503': {
-      id: '/(errors)/503'
-      path: '/503'
-      fullPath: '/503'
-      preLoaderRoute: typeof errors503RouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/(errors)/500': {
-      id: '/(errors)/500'
-      path: '/500'
-      fullPath: '/500'
-      preLoaderRoute: typeof errors500RouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/(errors)/404': {
-      id: '/(errors)/404'
-      path: '/404'
-      fullPath: '/404'
-      preLoaderRoute: typeof errors404RouteImport
+    '/(errors)/401': {
+      id: '/(errors)/401'
+      path: '/401'
+      fullPath: '/401'
+      preLoaderRoute: typeof errors401RouteImport
       parentRoute: typeof rootRouteImport
     }
     '/(errors)/403': {
@@ -477,95 +449,46 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof errors403RouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/(errors)/401': {
-      id: '/(errors)/401'
-      path: '/401'
-      fullPath: '/401'
-      preLoaderRoute: typeof errors401RouteImport
+    '/(errors)/404': {
+      id: '/(errors)/404'
+      path: '/404'
+      fullPath: '/404'
+      preLoaderRoute: typeof errors404RouteImport
       parentRoute: typeof rootRouteImport
+    }
+    '/(errors)/500': {
+      id: '/(errors)/500'
+      path: '/500'
+      fullPath: '/500'
+      preLoaderRoute: typeof errors500RouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/(errors)/503': {
+      id: '/(errors)/503'
+      path: '/503'
+      fullPath: '/503'
+      preLoaderRoute: typeof errors503RouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/_auth/sign-in': {
+      id: '/_auth/sign-in'
+      path: '/sign-in'
+      fullPath: '/sign-in'
+      preLoaderRoute: typeof AuthSignInRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/_authenticated/': {
+      id: '/_authenticated/'
+      path: '/'
+      fullPath: '/'
+      preLoaderRoute: typeof AuthenticatedIndexRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/posts': {
       id: '/_authenticated/posts'
       path: '/posts'
       fullPath: '/posts'
       preLoaderRoute: typeof AuthenticatedPostsRouteRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
-    }
-    '/_authenticated/youtube/': {
-      id: '/_authenticated/youtube/'
-      path: '/youtube'
-      fullPath: '/youtube/'
-      preLoaderRoute: typeof AuthenticatedYoutubeIndexRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
-    }
-    '/_authenticated/users/': {
-      id: '/_authenticated/users/'
-      path: '/users'
-      fullPath: '/users/'
-      preLoaderRoute: typeof AuthenticatedUsersIndexRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
-    }
-    '/_authenticated/tags/': {
-      id: '/_authenticated/tags/'
-      path: '/tags'
-      fullPath: '/tags/'
-      preLoaderRoute: typeof AuthenticatedTagsIndexRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
-    }
-    '/_authenticated/scrapes/': {
-      id: '/_authenticated/scrapes/'
-      path: '/scrapes'
-      fullPath: '/scrapes/'
-      preLoaderRoute: typeof AuthenticatedScrapesIndexRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
-    }
-    '/_authenticated/profiles/': {
-      id: '/_authenticated/profiles/'
-      path: '/profiles'
-      fullPath: '/profiles/'
-      preLoaderRoute: typeof AuthenticatedProfilesIndexRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
-    }
-    '/_authenticated/posts/': {
-      id: '/_authenticated/posts/'
-      path: '/'
-      fullPath: '/posts/'
-      preLoaderRoute: typeof AuthenticatedPostsIndexRouteImport
-      parentRoute: typeof AuthenticatedPostsRouteRoute
-    }
-    '/_authenticated/links/': {
-      id: '/_authenticated/links/'
-      path: '/links'
-      fullPath: '/links/'
-      preLoaderRoute: typeof AuthenticatedLinksIndexRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
-    }
-    '/_authenticated/jobs/': {
-      id: '/_authenticated/jobs/'
-      path: '/jobs'
-      fullPath: '/jobs/'
-      preLoaderRoute: typeof AuthenticatedJobsIndexRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
-    }
-    '/_authenticated/imdb/': {
-      id: '/_authenticated/imdb/'
-      path: '/imdb'
-      fullPath: '/imdb/'
-      preLoaderRoute: typeof AuthenticatedImdbIndexRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
-    }
-    '/_authenticated/file-manager/': {
-      id: '/_authenticated/file-manager/'
-      path: '/file-manager'
-      fullPath: '/file-manager/'
-      preLoaderRoute: typeof AuthenticatedFileManagerIndexRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
-    }
-    '/_authenticated/collections/': {
-      id: '/_authenticated/collections/'
-      path: '/collections'
-      fullPath: '/collections/'
-      preLoaderRoute: typeof AuthenticatedCollectionsIndexRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/anime/': {
@@ -575,39 +498,39 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAnimeIndexRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
-    '/_authenticated/scrapes/$id': {
-      id: '/_authenticated/scrapes/$id'
-      path: '/scrapes/$id'
-      fullPath: '/scrapes/$id'
-      preLoaderRoute: typeof AuthenticatedScrapesIdRouteImport
+    '/_authenticated/assets/form': {
+      id: '/_authenticated/assets/form'
+      path: '/assets/form'
+      fullPath: '/assets/form'
+      preLoaderRoute: typeof AuthenticatedAssetsFormRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
-    '/_authenticated/profiles/$id': {
-      id: '/_authenticated/profiles/$id'
-      path: '/profiles/$id'
-      fullPath: '/profiles/$id'
-      preLoaderRoute: typeof AuthenticatedProfilesIdRouteImport
+    '/_authenticated/collections/': {
+      id: '/_authenticated/collections/'
+      path: '/collections'
+      fullPath: '/collections/'
+      preLoaderRoute: typeof AuthenticatedCollectionsIndexRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
-    '/_authenticated/posts/twitter': {
-      id: '/_authenticated/posts/twitter'
-      path: '/twitter'
-      fullPath: '/posts/twitter'
-      preLoaderRoute: typeof AuthenticatedPostsTwitterRouteImport
-      parentRoute: typeof AuthenticatedPostsRouteRoute
+    '/_authenticated/file-manager/': {
+      id: '/_authenticated/file-manager/'
+      path: '/file-manager'
+      fullPath: '/file-manager/'
+      preLoaderRoute: typeof AuthenticatedFileManagerIndexRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
     }
-    '/_authenticated/posts/tiktok': {
-      id: '/_authenticated/posts/tiktok'
-      path: '/tiktok'
-      fullPath: '/posts/tiktok'
-      preLoaderRoute: typeof AuthenticatedPostsTiktokRouteImport
-      parentRoute: typeof AuthenticatedPostsRouteRoute
+    '/_authenticated/imdb/': {
+      id: '/_authenticated/imdb/'
+      path: '/imdb'
+      fullPath: '/imdb/'
+      preLoaderRoute: typeof AuthenticatedImdbIndexRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
     }
-    '/_authenticated/jobs/downloads': {
-      id: '/_authenticated/jobs/downloads'
-      path: '/jobs/downloads'
-      fullPath: '/jobs/downloads'
-      preLoaderRoute: typeof AuthenticatedJobsDownloadsRouteImport
+    '/_authenticated/jobs/': {
+      id: '/_authenticated/jobs/'
+      path: '/jobs'
+      fullPath: '/jobs/'
+      preLoaderRoute: typeof AuthenticatedJobsIndexRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/jobs/$id': {
@@ -617,11 +540,88 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedJobsIdRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
-    '/_authenticated/assets/form': {
-      id: '/_authenticated/assets/form'
-      path: '/assets/form'
-      fullPath: '/assets/form'
-      preLoaderRoute: typeof AuthenticatedAssetsFormRouteImport
+    '/_authenticated/jobs/downloads': {
+      id: '/_authenticated/jobs/downloads'
+      path: '/jobs/downloads'
+      fullPath: '/jobs/downloads'
+      preLoaderRoute: typeof AuthenticatedJobsDownloadsRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/links/': {
+      id: '/_authenticated/links/'
+      path: '/links'
+      fullPath: '/links/'
+      preLoaderRoute: typeof AuthenticatedLinksIndexRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/posts/': {
+      id: '/_authenticated/posts/'
+      path: '/'
+      fullPath: '/posts/'
+      preLoaderRoute: typeof AuthenticatedPostsIndexRouteImport
+      parentRoute: typeof AuthenticatedPostsRouteRoute
+    }
+    '/_authenticated/posts/tiktok': {
+      id: '/_authenticated/posts/tiktok'
+      path: '/tiktok'
+      fullPath: '/posts/tiktok'
+      preLoaderRoute: typeof AuthenticatedPostsTiktokRouteImport
+      parentRoute: typeof AuthenticatedPostsRouteRoute
+    }
+    '/_authenticated/posts/twitter': {
+      id: '/_authenticated/posts/twitter'
+      path: '/twitter'
+      fullPath: '/posts/twitter'
+      preLoaderRoute: typeof AuthenticatedPostsTwitterRouteImport
+      parentRoute: typeof AuthenticatedPostsRouteRoute
+    }
+    '/_authenticated/profiles/': {
+      id: '/_authenticated/profiles/'
+      path: '/profiles'
+      fullPath: '/profiles/'
+      preLoaderRoute: typeof AuthenticatedProfilesIndexRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/profiles/$id': {
+      id: '/_authenticated/profiles/$id'
+      path: '/profiles/$id'
+      fullPath: '/profiles/$id'
+      preLoaderRoute: typeof AuthenticatedProfilesIdRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/scrapes/': {
+      id: '/_authenticated/scrapes/'
+      path: '/scrapes'
+      fullPath: '/scrapes/'
+      preLoaderRoute: typeof AuthenticatedScrapesIndexRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/scrapes/$id': {
+      id: '/_authenticated/scrapes/$id'
+      path: '/scrapes/$id'
+      fullPath: '/scrapes/$id'
+      preLoaderRoute: typeof AuthenticatedScrapesIdRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/tags/': {
+      id: '/_authenticated/tags/'
+      path: '/tags'
+      fullPath: '/tags/'
+      preLoaderRoute: typeof AuthenticatedTagsIndexRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/users/': {
+      id: '/_authenticated/users/'
+      path: '/users'
+      fullPath: '/users/'
+      preLoaderRoute: typeof AuthenticatedUsersIndexRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/youtube/': {
+      id: '/_authenticated/youtube/'
+      path: '/youtube'
+      fullPath: '/youtube/'
+      preLoaderRoute: typeof AuthenticatedYoutubeIndexRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/posts/instagram/': {
@@ -631,11 +631,11 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedPostsInstagramIndexRouteImport
       parentRoute: typeof AuthenticatedPostsRouteRoute
     }
-    '/_authenticated/posts/instagram/virtual-window': {
-      id: '/_authenticated/posts/instagram/virtual-window'
-      path: '/instagram/virtual-window'
-      fullPath: '/posts/instagram/virtual-window'
-      preLoaderRoute: typeof AuthenticatedPostsInstagramVirtualWindowRouteImport
+    '/_authenticated/posts/instagram/temp': {
+      id: '/_authenticated/posts/instagram/temp'
+      path: '/instagram/temp'
+      fullPath: '/posts/instagram/temp'
+      preLoaderRoute: typeof AuthenticatedPostsInstagramTempRouteImport
       parentRoute: typeof AuthenticatedPostsRouteRoute
     }
     '/_authenticated/posts/instagram/virtual': {
@@ -645,11 +645,11 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedPostsInstagramVirtualRouteImport
       parentRoute: typeof AuthenticatedPostsRouteRoute
     }
-    '/_authenticated/posts/instagram/temp': {
-      id: '/_authenticated/posts/instagram/temp'
-      path: '/instagram/temp'
-      fullPath: '/posts/instagram/temp'
-      preLoaderRoute: typeof AuthenticatedPostsInstagramTempRouteImport
+    '/_authenticated/posts/instagram/virtual-window': {
+      id: '/_authenticated/posts/instagram/virtual-window'
+      path: '/instagram/virtual-window'
+      fullPath: '/posts/instagram/virtual-window'
+      preLoaderRoute: typeof AuthenticatedPostsInstagramVirtualWindowRouteImport
       parentRoute: typeof AuthenticatedPostsRouteRoute
     }
   }

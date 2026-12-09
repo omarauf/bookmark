@@ -40,7 +40,7 @@ export function JobTable({ className, items, totalCount, totalPages }: Props) {
   return (
     <>
       <DataTable table={table} className={className}>
-        <DataTableToolbar table={table}>
+        <DataTableToolbar table={table} className="p-0">
           <ReclaimButton />
 
           <JobRefreshButton />

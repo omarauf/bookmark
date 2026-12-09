@@ -18,7 +18,7 @@ export function JobLogsCard({ job }: Props) {
   if (isLoading) {
     return (
       <Card className="border-border/50 shadow-none">
-        <CardHeader className="pb-3">
+        <CardHeader>
           <CardTitle className="flex items-center gap-2 font-normal text-[10px] text-muted-foreground uppercase tracking-widest">
             <List className="h-3.5 w-3.5" />
             Logs
@@ -39,7 +39,7 @@ export function JobLogsCard({ job }: Props) {
 
   return (
     <Card className="border-border/50 shadow-none">
-      <CardHeader className="pb-3">
+      <CardHeader>
         <CardTitle className="flex items-center gap-2 font-normal text-[10px] text-muted-foreground uppercase tracking-widest">
           <List className="h-3.5 w-3.5" />
           Logs ({logs.length || 0})

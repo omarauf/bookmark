@@ -9,12 +9,16 @@ import { useDataTable } from "@/hooks/use-data-table";
 import type { DataTableRowAction } from "@/lib/data-table-types";
 import { useGetScrapeTableColumns } from "@/modules/scrapes/column";
 import { DeleteScrapesDialog } from "@/modules/scrapes/delete";
-import type { useScrapes } from "./use-scrapes";
+import { UploadButton } from "../upload";
+import { useScrapes } from "./use-scrapes";
 
-export function ScrapesContent({ query }: { query: ReturnType<typeof useScrapes> }) {
-  const { data, error, isPending, isFetching, refetch, isEmptyDataset, perPage } = query;
-  if (isPending) return <DataTableSkeleton columnCount={6} rowCount={perPage} />;
-  if (!data)
+export function ScrapesContent() {
+  const { data, error, isPending, isFetching, refetch, isEmptyDataset, perPage } = useScrapes();
+  if (isPending) {
+    return <DataTableSkeleton columnCount={6} rowCount={perPage} />;
+  }
+
+  if (!data) {
     return (
       <QueryError
         title="Couldn't load scrapes"
@@ -23,7 +27,12 @@ export function ScrapesContent({ query }: { query: ReturnType<typeof useScrapes>
         isRetrying={isFetching}
       />
     );
-  if (isEmptyDataset) return <EmptyContent show title="No scrapes yet" description="" />;
+  }
+
+  if (isEmptyDataset) {
+    return <EmptyContent show title="No scrapes yet" description="" />;
+  }
+
   return <ScrapesTable data={data} />;
 }
 
@@ -43,9 +52,11 @@ function ScrapesTable({ data }: { data: NonNullable<ReturnType<typeof useScrapes
   });
 
   return (
-    <div className="p-4">
+    <div>
       <DataTable table={table}>
-        <DataTableToolbar table={table} />
+        <DataTableToolbar table={table} className="p-0">
+          <UploadButton />
+        </DataTableToolbar>
       </DataTable>
 
       <DeleteScrapesDialog

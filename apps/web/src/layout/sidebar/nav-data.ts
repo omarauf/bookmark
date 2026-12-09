@@ -2,21 +2,18 @@ import type { LinkProps } from "@tanstack/react-router";
 import {
   Clapperboard,
   Construction,
-  Download,
   FileQuestion,
   Folder,
   Form,
   Link,
   Rss,
   ServerCrash,
-  Settings,
   ShieldAlert,
   ShieldBan,
   Tags,
   Tv,
   Upload,
   UserCircle,
-  Users,
   Video,
   Workflow,
 } from "lucide-react";
@@ -76,14 +73,7 @@ export const navGroups: NavGroup[] = [
   },
   {
     title: "Background Jobs",
-    items: [
-      { title: "Jobs", url: "/jobs", icon: Workflow },
-      { title: "Downloads", url: "/jobs/downloads", icon: Download },
-    ],
-  },
-  {
-    title: "Management",
-    items: [{ title: "Users", url: "/users", icon: Users }],
+    items: [{ title: "Jobs", url: "/jobs", icon: Workflow }],
   },
   {
     title: "System",
@@ -98,11 +88,6 @@ export const navGroups: NavGroup[] = [
           { title: "Internal Server Error", url: "/500", icon: ServerCrash },
           { title: "Maintenance", url: "/503", icon: Construction },
         ],
-      },
-      {
-        title: "Settings",
-        url: "/settings",
-        icon: Settings,
       },
       {
         title: "Form",

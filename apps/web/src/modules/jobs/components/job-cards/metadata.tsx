@@ -11,7 +11,7 @@ type Props = {
 export function JobMetadataCard({ job }: Props) {
   return (
     <Card className="border-border/50 shadow-none">
-      <CardHeader className="pb-3">
+      <CardHeader>
         <CardTitle className="flex items-center gap-2 font-normal text-[10px] text-muted-foreground uppercase tracking-widest">
           <Layers className="h-3.5 w-3.5" />
           Metadata

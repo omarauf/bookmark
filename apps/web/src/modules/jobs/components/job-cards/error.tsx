@@ -12,7 +12,7 @@ export function JobErrorCard({ job }: Props) {
 
   return (
     <Card className="border-rose-500/30 shadow-none">
-      <CardHeader className="pb-3">
+      <CardHeader>
         <CardTitle className="flex items-center gap-2 font-normal text-[10px] text-rose-500 uppercase tracking-widest">
           <XCircle className="h-3.5 w-3.5" />
           Error Detail

@@ -13,7 +13,7 @@ export function JobTimelineCard({ job }: Props) {
 
   return (
     <Card className="border-border/50 shadow-none">
-      <CardHeader className="pb-3">
+      <CardHeader>
         <CardTitle className="flex items-center gap-2 font-normal text-[10px] text-muted-foreground uppercase tracking-widest">
           <Clock className="h-3.5 w-3.5" />
           Timeline
@@ -43,7 +43,7 @@ export function JobTimelineCard({ job }: Props) {
                 )}
               </div>
               {/* Label */}
-              <div className="pt-0.5 pb-6">
+              <div className="pt-0.5">
                 <p className="text-foreground text-xs">{event.label}</p>
 
                 <p className="text-[10px] text-muted-foreground">

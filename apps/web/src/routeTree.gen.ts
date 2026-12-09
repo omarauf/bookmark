@@ -25,7 +25,6 @@ import { Route as AuthenticatedFileManagerIndexRouteImport } from './routes/_aut
 import { Route as AuthenticatedImdbIndexRouteImport } from './routes/_authenticated/imdb/index'
 import { Route as AuthenticatedJobsIndexRouteImport } from './routes/_authenticated/jobs/index'
 import { Route as AuthenticatedJobsIdRouteImport } from './routes/_authenticated/jobs/$id'
-import { Route as AuthenticatedJobsDownloadsRouteImport } from './routes/_authenticated/jobs/downloads'
 import { Route as AuthenticatedLinksIndexRouteImport } from './routes/_authenticated/links/index'
 import { Route as AuthenticatedPostsIndexRouteImport } from './routes/_authenticated/posts/index'
 import { Route as AuthenticatedPostsTiktokRouteImport } from './routes/_authenticated/posts/tiktok'
@@ -35,7 +34,6 @@ import { Route as AuthenticatedProfilesIdRouteImport } from './routes/_authentic
 import { Route as AuthenticatedScrapesIndexRouteImport } from './routes/_authenticated/scrapes/index'
 import { Route as AuthenticatedScrapesIdRouteImport } from './routes/_authenticated/scrapes/$id'
 import { Route as AuthenticatedTagsIndexRouteImport } from './routes/_authenticated/tags/index'
-import { Route as AuthenticatedUsersIndexRouteImport } from './routes/_authenticated/users/index'
 import { Route as AuthenticatedYoutubeIndexRouteImport } from './routes/_authenticated/youtube/index'
 import { Route as AuthenticatedPostsInstagramIndexRouteImport } from './routes/_authenticated/posts/instagram/index'
 import { Route as AuthenticatedPostsInstagramTempRouteImport } from './routes/_authenticated/posts/instagram/temp'
@@ -123,12 +121,6 @@ const AuthenticatedJobsIdRoute = AuthenticatedJobsIdRouteImport.update({
   path: '/jobs/$id',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
-const AuthenticatedJobsDownloadsRoute =
-  AuthenticatedJobsDownloadsRouteImport.update({
-    id: '/jobs/downloads',
-    path: '/jobs/downloads',
-    getParentRoute: () => AuthenticatedRouteRoute,
-  } as any)
 const AuthenticatedLinksIndexRoute = AuthenticatedLinksIndexRouteImport.update({
   id: '/links/',
   path: '/links/',
@@ -178,11 +170,6 @@ const AuthenticatedTagsIndexRoute = AuthenticatedTagsIndexRouteImport.update({
   path: '/tags/',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
-const AuthenticatedUsersIndexRoute = AuthenticatedUsersIndexRouteImport.update({
-  id: '/users/',
-  path: '/users/',
-  getParentRoute: () => AuthenticatedRouteRoute,
-} as any)
 const AuthenticatedYoutubeIndexRoute =
   AuthenticatedYoutubeIndexRouteImport.update({
     id: '/youtube/',
@@ -225,7 +212,6 @@ export interface FileRoutesByFullPath {
   '/sign-in': typeof AuthSignInRoute
   '/assets/form': typeof AuthenticatedAssetsFormRoute
   '/jobs/$id': typeof AuthenticatedJobsIdRoute
-  '/jobs/downloads': typeof AuthenticatedJobsDownloadsRoute
   '/posts/tiktok': typeof AuthenticatedPostsTiktokRoute
   '/posts/twitter': typeof AuthenticatedPostsTwitterRoute
   '/profiles/$id': typeof AuthenticatedProfilesIdRoute
@@ -240,7 +226,6 @@ export interface FileRoutesByFullPath {
   '/profiles/': typeof AuthenticatedProfilesIndexRoute
   '/scrapes/': typeof AuthenticatedScrapesIndexRoute
   '/tags/': typeof AuthenticatedTagsIndexRoute
-  '/users/': typeof AuthenticatedUsersIndexRoute
   '/youtube/': typeof AuthenticatedYoutubeIndexRoute
   '/posts/instagram/temp': typeof AuthenticatedPostsInstagramTempRoute
   '/posts/instagram/virtual': typeof AuthenticatedPostsInstagramVirtualRoute
@@ -257,7 +242,6 @@ export interface FileRoutesByTo {
   '/': typeof AuthenticatedIndexRoute
   '/assets/form': typeof AuthenticatedAssetsFormRoute
   '/jobs/$id': typeof AuthenticatedJobsIdRoute
-  '/jobs/downloads': typeof AuthenticatedJobsDownloadsRoute
   '/posts/tiktok': typeof AuthenticatedPostsTiktokRoute
   '/posts/twitter': typeof AuthenticatedPostsTwitterRoute
   '/profiles/$id': typeof AuthenticatedProfilesIdRoute
@@ -272,7 +256,6 @@ export interface FileRoutesByTo {
   '/profiles': typeof AuthenticatedProfilesIndexRoute
   '/scrapes': typeof AuthenticatedScrapesIndexRoute
   '/tags': typeof AuthenticatedTagsIndexRoute
-  '/users': typeof AuthenticatedUsersIndexRoute
   '/youtube': typeof AuthenticatedYoutubeIndexRoute
   '/posts/instagram/temp': typeof AuthenticatedPostsInstagramTempRoute
   '/posts/instagram/virtual': typeof AuthenticatedPostsInstagramVirtualRoute
@@ -292,7 +275,6 @@ export interface FileRoutesById {
   '/_authenticated/': typeof AuthenticatedIndexRoute
   '/_authenticated/assets/form': typeof AuthenticatedAssetsFormRoute
   '/_authenticated/jobs/$id': typeof AuthenticatedJobsIdRoute
-  '/_authenticated/jobs/downloads': typeof AuthenticatedJobsDownloadsRoute
   '/_authenticated/posts/tiktok': typeof AuthenticatedPostsTiktokRoute
   '/_authenticated/posts/twitter': typeof AuthenticatedPostsTwitterRoute
   '/_authenticated/profiles/$id': typeof AuthenticatedProfilesIdRoute
@@ -307,7 +289,6 @@ export interface FileRoutesById {
   '/_authenticated/profiles/': typeof AuthenticatedProfilesIndexRoute
   '/_authenticated/scrapes/': typeof AuthenticatedScrapesIndexRoute
   '/_authenticated/tags/': typeof AuthenticatedTagsIndexRoute
-  '/_authenticated/users/': typeof AuthenticatedUsersIndexRoute
   '/_authenticated/youtube/': typeof AuthenticatedYoutubeIndexRoute
   '/_authenticated/posts/instagram/temp': typeof AuthenticatedPostsInstagramTempRoute
   '/_authenticated/posts/instagram/virtual': typeof AuthenticatedPostsInstagramVirtualRoute
@@ -327,7 +308,6 @@ export interface FileRouteTypes {
     | '/sign-in'
     | '/assets/form'
     | '/jobs/$id'
-    | '/jobs/downloads'
     | '/posts/tiktok'
     | '/posts/twitter'
     | '/profiles/$id'
@@ -342,7 +322,6 @@ export interface FileRouteTypes {
     | '/profiles/'
     | '/scrapes/'
     | '/tags/'
-    | '/users/'
     | '/youtube/'
     | '/posts/instagram/temp'
     | '/posts/instagram/virtual'
@@ -359,7 +338,6 @@ export interface FileRouteTypes {
     | '/'
     | '/assets/form'
     | '/jobs/$id'
-    | '/jobs/downloads'
     | '/posts/tiktok'
     | '/posts/twitter'
     | '/profiles/$id'
@@ -374,7 +352,6 @@ export interface FileRouteTypes {
     | '/profiles'
     | '/scrapes'
     | '/tags'
-    | '/users'
     | '/youtube'
     | '/posts/instagram/temp'
     | '/posts/instagram/virtual'
@@ -393,7 +370,6 @@ export interface FileRouteTypes {
     | '/_authenticated/'
     | '/_authenticated/assets/form'
     | '/_authenticated/jobs/$id'
-    | '/_authenticated/jobs/downloads'
     | '/_authenticated/posts/tiktok'
     | '/_authenticated/posts/twitter'
     | '/_authenticated/profiles/$id'
@@ -408,7 +384,6 @@ export interface FileRouteTypes {
     | '/_authenticated/profiles/'
     | '/_authenticated/scrapes/'
     | '/_authenticated/tags/'
-    | '/_authenticated/users/'
     | '/_authenticated/youtube/'
     | '/_authenticated/posts/instagram/temp'
     | '/_authenticated/posts/instagram/virtual'
@@ -540,13 +515,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedJobsIdRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
-    '/_authenticated/jobs/downloads': {
-      id: '/_authenticated/jobs/downloads'
-      path: '/jobs/downloads'
-      fullPath: '/jobs/downloads'
-      preLoaderRoute: typeof AuthenticatedJobsDownloadsRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
-    }
     '/_authenticated/links/': {
       id: '/_authenticated/links/'
       path: '/links'
@@ -608,13 +576,6 @@ declare module '@tanstack/react-router' {
       path: '/tags'
       fullPath: '/tags/'
       preLoaderRoute: typeof AuthenticatedTagsIndexRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
-    }
-    '/_authenticated/users/': {
-      id: '/_authenticated/users/'
-      path: '/users'
-      fullPath: '/users/'
-      preLoaderRoute: typeof AuthenticatedUsersIndexRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/youtube/': {
@@ -689,7 +650,6 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedIndexRoute: typeof AuthenticatedIndexRoute
   AuthenticatedAssetsFormRoute: typeof AuthenticatedAssetsFormRoute
   AuthenticatedJobsIdRoute: typeof AuthenticatedJobsIdRoute
-  AuthenticatedJobsDownloadsRoute: typeof AuthenticatedJobsDownloadsRoute
   AuthenticatedProfilesIdRoute: typeof AuthenticatedProfilesIdRoute
   AuthenticatedScrapesIdRoute: typeof AuthenticatedScrapesIdRoute
   AuthenticatedAnimeIndexRoute: typeof AuthenticatedAnimeIndexRoute
@@ -701,7 +661,6 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedProfilesIndexRoute: typeof AuthenticatedProfilesIndexRoute
   AuthenticatedScrapesIndexRoute: typeof AuthenticatedScrapesIndexRoute
   AuthenticatedTagsIndexRoute: typeof AuthenticatedTagsIndexRoute
-  AuthenticatedUsersIndexRoute: typeof AuthenticatedUsersIndexRoute
   AuthenticatedYoutubeIndexRoute: typeof AuthenticatedYoutubeIndexRoute
 }
 
@@ -710,7 +669,6 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedIndexRoute: AuthenticatedIndexRoute,
   AuthenticatedAssetsFormRoute: AuthenticatedAssetsFormRoute,
   AuthenticatedJobsIdRoute: AuthenticatedJobsIdRoute,
-  AuthenticatedJobsDownloadsRoute: AuthenticatedJobsDownloadsRoute,
   AuthenticatedProfilesIdRoute: AuthenticatedProfilesIdRoute,
   AuthenticatedScrapesIdRoute: AuthenticatedScrapesIdRoute,
   AuthenticatedAnimeIndexRoute: AuthenticatedAnimeIndexRoute,
@@ -722,7 +680,6 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedProfilesIndexRoute: AuthenticatedProfilesIndexRoute,
   AuthenticatedScrapesIndexRoute: AuthenticatedScrapesIndexRoute,
   AuthenticatedTagsIndexRoute: AuthenticatedTagsIndexRoute,
-  AuthenticatedUsersIndexRoute: AuthenticatedUsersIndexRoute,
   AuthenticatedYoutubeIndexRoute: AuthenticatedYoutubeIndexRoute,
 }
 

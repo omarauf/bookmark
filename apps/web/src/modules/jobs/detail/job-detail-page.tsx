@@ -1,7 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
-import { Link, useParams } from "@tanstack/react-router";
-import { ArrowLeft } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { useParams } from "@tanstack/react-router";
+import { PageHeader } from "@/components/page-header";
 import { orpc } from "@/integrations/orpc";
 import { Main } from "@/layout/main";
 import { JobCancelButton } from "../components/buttons/cancel";
@@ -17,24 +16,25 @@ export function JobDetailPage() {
   const job = query.data;
 
   return (
-    <Main className="flex h-full flex-col p-0">
-      <div className="flex items-center justify-between border-border/50 border-b px-6 py-4">
-        <div className="flex items-center gap-4">
-          <Button render={<Link to="/jobs" />} variant="ghost" size="sm" className="px-2">
-            <ArrowLeft className="h-4 w-4" />
-          </Button>
-          <div>
-            <h1 className="font-medium text-lg tracking-tight">Job Detail</h1>
-            <p className="text-[10px] text-muted-foreground uppercase tracking-widest">{id}</p>
-          </div>
-        </div>
-        {job && (
-          <div className="flex items-center gap-2">
-            <JobRetryButton job={job} />
-            <JobCancelButton job={job} />
-          </div>
-        )}
-      </div>
+    <Main
+      className="flex flex-col gap-4"
+      breadcrumbs={[
+        { label: "Jobs", value: "/jobs" },
+        { label: job?.id.split("-")[0] ?? "Loading..." },
+      ]}
+    >
+      <PageHeader
+        header={job ? `Job ${job.id}` : "Loading..."}
+        backTo="/jobs"
+        action={
+          job && (
+            <div className="flex items-center gap-2">
+              <JobRetryButton job={job} />
+              <JobCancelButton job={job} />
+            </div>
+          )
+        }
+      />
 
       <JobDetailContent query={query} />
     </Main>

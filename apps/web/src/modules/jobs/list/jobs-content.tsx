@@ -2,13 +2,16 @@ import { DataTableSkeleton } from "@/components/data-table/data-table-skeleton";
 import { EmptyContent } from "@/components/empty-content";
 import { QueryError } from "@/components/query-error";
 import { JobTable } from "../components/job-table";
-import type { useJobs } from "./use-jobs";
+import { useJobs } from "./use-jobs";
 
-export function JobsContent({ query }: { query: ReturnType<typeof useJobs> }) {
-  const { data, error, isPending, isFetching, refetch, isEmptyDataset, perPage } = query;
-  if (isPending)
+export function JobsContent() {
+  const { data, error, isPending, isFetching, refetch, isEmptyDataset, perPage } = useJobs();
+
+  if (isPending) {
     return <DataTableSkeleton columnCount={6} rowCount={perPage} className="p-4" filterCount={3} />;
-  if (!data)
+  }
+
+  if (!data) {
     return (
       <QueryError
         title="Couldn't load jobs"
@@ -17,12 +20,16 @@ export function JobsContent({ query }: { query: ReturnType<typeof useJobs> }) {
         isRetrying={isFetching}
       />
     );
-  if (isEmptyDataset)
+  }
+
+  if (isEmptyDataset) {
     return (
       <div className="p-4">
         <EmptyContent show title="No jobs yet" description="" />
       </div>
     );
+  }
+
   return (
     <JobTable
       className="p-4"

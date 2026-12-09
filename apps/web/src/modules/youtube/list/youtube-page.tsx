@@ -5,10 +5,10 @@ import { YoutubeContent } from "./youtube-content";
 
 export function YoutubePage() {
   return (
-    <Main layout="fixed" icon={Tv} breadcrumbs={[{ label: "Youtube" }]} className="p-0">
-      <YoutubeFilter />
+    <Main layout="fixed" icon={Tv} breadcrumbs={[{ label: "Youtube" }]} className="px-0">
+      <YoutubeFilter className="px-4" />
 
-      <YoutubeContent />
+      <YoutubeContent className="px-4" />
     </Main>
   );
 }

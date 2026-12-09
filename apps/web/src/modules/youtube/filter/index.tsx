@@ -1,5 +1,6 @@
 import { useNavigate, useSearch } from "@tanstack/react-router";
 import type { ListYoutube } from "@workspace/contracts/views/youtube";
+import { cn } from "cn";
 import { Search } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import {
@@ -20,7 +21,11 @@ const sortOptions = [
   { value: "duration", label: "Shortest first" },
 ] satisfies { value: NonNullable<ListYoutube["sortBy"]>; label: string }[];
 
-export function YoutubeFilter() {
+type Props = {
+  className?: string;
+};
+
+export function YoutubeFilter({ className }: Props) {
   const search = useSearch({ from: "/_authenticated/youtube/" });
   const navigate = useNavigate({ from: "/youtube/" });
 
@@ -34,7 +39,9 @@ export function YoutubeFilter() {
   };
 
   return (
-    <div className="flex flex-wrap items-center gap-3 border-border/50 border-b px-6 py-3">
+    <div
+      className={cn("flex flex-wrap items-center gap-3 border-border/50 border-b pb-3", className)}
+    >
       <div className="relative min-w-50 max-w-sm flex-1">
         <Search className="absolute top-1/2 left-3 h-3.5 w-3.5 -translate-y-1/2 text-muted-foreground" />
         <Input

@@ -54,13 +54,19 @@ export function SyncButton() {
       <AlertDialogContent className="bg-black text-white">
         <AlertDialogHeader>
           <AlertDialogTitle>Sync YouTube bookmarks?</AlertDialogTitle>
-          <AlertDialogDescription render={<div />} className="flex flex-col gap-3">
-            <p>
-              This creates a background job that scans your saved Chrome bookmarks for new YouTube
-              videos. It queues a details-fetch job for each new video and adds it to your library.
-            </p>
-            <p>After a successful import, the source bookmark is replaced with a YouTube item.</p>
-            <p>Existing videos are skipped. Video downloads remain a separate action.</p>
+          <AlertDialogDescription render={<div />} className="flex flex-col gap-3 text-left">
+            <ol className="flex list-decimal flex-col gap-2.5 pl-5">
+              <li>
+                <code className="text-white">youtube_discover</code> scans imported Chrome bookmarks
+                and skips video IDs already in your YouTube library.
+              </li>
+              <li>
+                It queues a <code className="text-white">youtube_fetch</code> job for each new video
+                ID. Each job fetches the video details and replaces the source bookmark with a
+                YouTube item after a successful import.
+              </li>
+            </ol>
+            <p>Video downloads are separate.</p>
           </AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>

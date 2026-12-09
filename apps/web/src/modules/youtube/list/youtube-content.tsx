@@ -1,17 +1,26 @@
 import { useSearch } from "@tanstack/react-router";
-import { ContentSkeleton } from "@/components/content-skeleton";
 import { EmptyContent } from "@/components/empty-content";
 import { InfiniteScroll } from "@/components/infinite-scroll";
 import { QueryError } from "@/components/query-error";
+import { cn } from "@/lib/utils";
 import { YoutubeCard } from "../card";
 import { EmptyYoutube } from "../components/empty";
 import { useYoutubeQuery } from "../hooks/use-youtube-query";
+import { YoutubeLoadingState } from "./youtube-loading-state";
 
-export function YoutubeContent() {
+type Props = {
+  className?: string;
+};
+
+export function YoutubeContent({ className }: Props) {
   const query = useYoutubeQuery();
   const search = useSearch({ from: "/_authenticated/youtube/" });
-  if (query.isPending) return <ContentSkeleton />;
-  if (!query.data)
+
+  if (query.isPending) {
+    return <YoutubeLoadingState className={className} />;
+  }
+
+  if (!query.data) {
     return (
       <QueryError
         title="Couldn't load videos"
@@ -20,7 +29,9 @@ export function YoutubeContent() {
         isRetrying={query.isFetching}
       />
     );
+  }
   const flatItems = query.data.pages.flatMap((page) => page.items);
+
   if (flatItems.length === 0) {
     return search.q?.trim() || search.downloadStatus ? (
       <EmptyContent show title="No matches" description="Try adjusting your filters." />
@@ -35,7 +46,7 @@ export function YoutubeContent() {
       hasNextPage={query.hasNextPage}
       isFetchingNextPage={query.isFetchingNextPage}
       nextPageError={query.isFetchNextPageError ? query.error : null}
-      className="px-6 py-4"
+      className={cn("py-4", className)}
     >
       <div
         className="grid gap-4"

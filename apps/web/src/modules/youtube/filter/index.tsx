@@ -13,6 +13,7 @@ import {
 } from "@/components/ui/select";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { SyncButton } from "../components/sync";
+import { AddYoutubeVideoDialog } from "../dialogs/add-video";
 
 const sortOptions = [
   { value: "addedAt", label: "Recently added" },
@@ -89,7 +90,10 @@ export function YoutubeFilter({ className }: Props) {
         </SelectContent>
       </Select>
 
-      <SyncButton />
+      <div className="ml-auto flex items-center gap-2">
+        <AddYoutubeVideoDialog />
+        <SyncButton />
+      </div>
     </div>
   );
 }

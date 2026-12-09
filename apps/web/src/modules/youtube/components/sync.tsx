@@ -39,14 +39,7 @@ export function SyncButton() {
   return (
     <AlertDialog open={open} onOpenChange={onOpenChange}>
       <AlertDialogTrigger
-        render={
-          <Button
-            variant="outline"
-            size="icon"
-            className="ml-auto"
-            disabled={syncMutation.isPending}
-          />
-        }
+        render={<Button variant="outline" size="icon" disabled={syncMutation.isPending} />}
       >
         <RotateCcw data-icon="inline-start" />
       </AlertDialogTrigger>

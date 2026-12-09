@@ -3,6 +3,7 @@ import type { YoutubeVideo } from "./type";
 
 async function getByVideoId(
   videoId: string,
+  signal?: AbortSignal,
 ): Promise<[YoutubeVideo, undefined] | [undefined, string]> {
   const url = new URL("https://www.googleapis.com/youtube/v3/videos");
   url.searchParams.set("key", env.YOUTUBE_API_KEY);
@@ -10,6 +11,7 @@ async function getByVideoId(
   url.searchParams.set("part", "snippet,statistics,contentDetails");
 
   const res = await fetch(url, {
+    signal,
     headers: {
       Accept: "application/json",
     },

@@ -6,9 +6,11 @@ import { protectedProcedure } from "@/lib/orpc";
 import { items } from "@/modules/item/schema";
 import { createSingleJob } from "@/modules/job/service";
 import { media } from "@/modules/media/schema";
+import { fetchYoutubeItem, findYoutubeItem, saveYoutubeItem } from "./import-video";
 import { youtubeClient, ytDlpClient } from "./integrations";
 import { getYoutubeMetadata } from "./mapper";
 import { mapItemToYoutube } from "./mapper-2";
+import { parseYoutubeVideoId } from "./video-id";
 
 export const youtubeRouter = {
   list: protectedProcedure
@@ -72,6 +74,31 @@ export const youtubeRouter = {
         hasNextPage: input.page < Math.ceil(totalCount / input.perPage),
         hasPreviousPage: input.page > 1,
       };
+    }),
+
+  add: protectedProcedure
+    .input(YoutubeSchemas.add.request)
+    .output(YoutubeSchemas.add.response)
+    .errors({
+      BAD_REQUEST: { message: "Enter a YouTube video URL or video ID." },
+      CONFLICT: { message: "Already in your library." },
+      NOT_FOUND: { message: "This video is unavailable on YouTube." },
+      BAD_GATEWAY: { message: "Couldn't fetch video details. Try again." },
+    })
+    .handler(async ({ input: { source }, errors }) => {
+      const videoId = parseYoutubeVideoId(source);
+      if (!videoId) throw errors.BAD_REQUEST();
+      const exists = await findYoutubeItem(videoId);
+      if (exists) throw errors.CONFLICT();
+
+      const fetched = await fetchYoutubeItem(videoId).catch((cause: unknown) => {
+        throw errors.BAD_GATEWAY({ cause });
+      });
+      if (!fetched) throw errors.NOT_FOUND();
+
+      const saved = await saveYoutubeItem(fetched.item);
+      if (!saved) throw errors.CONFLICT();
+      return saved;
     }),
 
   sync: protectedProcedure.handler(async () => {

@@ -28,6 +28,11 @@ export const YoutubeSchemas = {
     response: z.object({}),
   },
 
+  add: {
+    request: z.object({ source: z.string().trim().min(1).max(2048) }),
+    response: z.object({ id: z.uuid() }),
+  },
+
   refresh: {
     request: z.object({ id: z.uuid() }),
     response: z.object({ success: z.boolean() }),

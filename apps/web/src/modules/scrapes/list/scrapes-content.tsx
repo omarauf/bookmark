@@ -30,7 +30,7 @@ export function ScrapesContent() {
   }
 
   if (isEmptyDataset) {
-    return <EmptyContent show title="No scrapes yet" description="" />;
+    return <EmptyContent show title="No scrapes yet" action={<UploadButton />} />;
   }
 
   return <ScrapesTable data={data} />;

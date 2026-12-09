@@ -1,10 +1,12 @@
 import { useQuery } from "@tanstack/react-query";
-import { getRouteApi, Link } from "@tanstack/react-router";
-import { ArrowLeft, Check } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { getRouteApi } from "@tanstack/react-router";
+import { Check } from "lucide-react";
+import { PageHeader } from "@/components/page-header";
+import { Badge } from "@/components/ui/badge";
 import { orpc } from "@/integrations/orpc";
 import { Main } from "@/layout/main";
-import { ScrapeDetailContent } from "./scrape-detail-content";
+import { ScrapeContent } from "./content";
+import { ScrapeMetric } from "./metric";
 
 export function ScrapeDetailPage() {
   const { id } = getRouteApi("/_authenticated/scrapes/$id").useParams();
@@ -13,32 +15,32 @@ export function ScrapeDetailPage() {
   const scrape = query.data;
 
   return (
-    <Main layout="fixed" className="space-y-6 px-4 pt-6" noHeader>
-      <div className="flex min-w-0 shrink-0 flex-wrap items-center gap-2">
-        <Button
-          render={<Link to="/scrapes" />}
-          variant="ghost"
-          size="icon-sm"
-          aria-label="Back to scrapes"
-        >
-          <ArrowLeft />
-        </Button>
-        {scrape ? (
-          <>
-            <h1 className="min-w-0 max-w-full flex-1 truncate font-medium text-lg tracking-tight sm:flex-none">
-              {scrape.filename}
-            </h1>
-            <span className="text-muted-foreground text-xs capitalize">{scrape.platform}</span>
-            <span className="ml-auto flex items-center gap-1.5 text-sm">
-              {scrape.processedAt && <Check className="size-4 text-primary" aria-hidden="true" />}
-              {scrape.processedAt ? "Processed" : "Unprocessed"}
-            </span>
-          </>
-        ) : (
-          <h1 className="font-medium text-lg">Scrape Details</h1>
-        )}
-      </div>
-      <ScrapeDetailContent id={id} query={query} />
+    <Main
+      layout="fixed"
+      breadcrumbs={[{ label: "Scrapes", value: "/scrapes" }, { label: "Details" }]}
+      className="flex flex-col gap-4"
+    >
+      <PageHeader
+        header={scrape ? `Scrape ${scrape.filename}` : "Loading..."}
+        backTo="/scrapes"
+        action={
+          scrape ? (
+            <div className="flex items-center gap-4">
+              <Badge>{scrape.platform}</Badge>
+              <Badge variant={scrape.processedAt ? "outline" : "destructive"}>
+                {scrape.processedAt && <Check className="size-4" />}
+                {scrape.processedAt ? "Processed" : "Unprocessed"}
+              </Badge>
+            </div>
+          ) : (
+            <h1 className="font-medium text-lg">Scrape Details</h1>
+          )
+        }
+      />
+
+      <ScrapeMetric query={query} />
+
+      <ScrapeContent id={id} platform={scrape?.platform} />
     </Main>
   );
 }

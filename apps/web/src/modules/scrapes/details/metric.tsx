@@ -1,14 +1,32 @@
+import type { UseQueryResult } from "@tanstack/react-query";
 import type { Scrape } from "@workspace/contracts/scrape";
 import { cn } from "cn";
+import { ContentSkeleton } from "@/components/content-skeleton";
+import { QueryError } from "@/components/query-error";
 import { fNumber, fSize } from "@/utils/format-number";
 import { fDateTime } from "@/utils/format-time";
 
 type Props = {
-  scrape: Scrape;
+  query: UseQueryResult<Scrape>;
   className?: string;
 };
 
-export function ScrapeDetails({ scrape, className }: Props) {
+export function ScrapeMetric({ query, className }: Props) {
+  if (query.isPending) return <ContentSkeleton />;
+
+  if (!query.data) {
+    return (
+      <QueryError
+        title="Couldn't load scrape"
+        error={query.error}
+        onRetry={() => void query.refetch()}
+        isRetrying={query.isFetching}
+      />
+    );
+  }
+
+  const scrape = query.data;
+
   const counts = [
     { label: "Total items", value: scrape.validPost + scrape.invalidPost },
     { label: "Valid", value: scrape.validPost },

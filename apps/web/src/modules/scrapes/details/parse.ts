@@ -28,7 +28,8 @@ function firstText(...values: (Json | undefined)[]) {
 }
 
 // Flatten response batches into inspectable records, keeping each raw record and its source path.
-export function parseScrapeRows(content: string, platform: Platform): ScrapeRow[] {
+export function parseScrapeRows(content: string, platform?: Platform): ScrapeRow[] {
+  if (!platform) return [];
   const json = jsonSchema.parse(JSON.parse(content));
   const records: { value: Json; path: string }[] = [];
   const batches = Array.isArray(json) ? json : [json];

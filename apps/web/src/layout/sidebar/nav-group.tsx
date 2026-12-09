@@ -44,7 +44,7 @@ export function NavGroup({ title, url, tone, items }: NavGroupProps) {
           {title}
         </SidebarGroupLabel>
       )}
-      <SidebarMenu>
+      <SidebarMenu className="gap-1">
         {items.map((item) => {
           const key = `${item.title}-${item.url}`;
 

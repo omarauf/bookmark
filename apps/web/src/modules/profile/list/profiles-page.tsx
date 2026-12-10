@@ -14,7 +14,11 @@ export function ProfilesPage() {
     <Main breadcrumbs={[{ label: "Profiles" }]} icon={UserCircle} className="px-0" layout="fixed">
       <ProfileFilter className="px-4" />
 
-      {view === "table" ? <ProfilesTableContent className="p-4" /> : <ProfilesGridContent />}
+      {view === "table" ? (
+        <ProfilesTableContent className="p-4" />
+      ) : (
+        <ProfilesGridContent className="p-4" />
+      )}
     </Main>
   );
 }

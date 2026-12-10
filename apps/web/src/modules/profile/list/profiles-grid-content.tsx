@@ -7,7 +7,11 @@ import { ProfileCard } from "../components/card";
 import { useProfileQuery } from "../hooks/use-profile-query";
 import { ProfilesGridLoadingState } from "./profiles-grid-loading-state";
 
-export function ProfilesGridContent() {
+type Props = {
+  className?: string;
+};
+
+export function ProfilesGridContent({ className }: Props) {
   const query = useProfileQuery();
   const navigate = useNavigate({ from: "/profiles/" });
 
@@ -36,7 +40,7 @@ export function ProfilesGridContent() {
       hasNextPage={query.hasNextPage}
       isFetchingNextPage={query.isFetchingNextPage}
       nextPageError={query.isFetchNextPageError ? query.error : null}
-      className="gap-4 p-4"
+      className={className}
     >
       <div
         className="grid gap-4"

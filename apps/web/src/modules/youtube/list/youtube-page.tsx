@@ -8,7 +8,7 @@ export function YoutubePage() {
     <Main layout="fixed" icon={Tv} breadcrumbs={[{ label: "Youtube" }]} className="px-0">
       <YoutubeFilter className="px-4" />
 
-      <YoutubeContent className="px-4" />
+      <YoutubeContent className="p-4" />
     </Main>
   );
 }

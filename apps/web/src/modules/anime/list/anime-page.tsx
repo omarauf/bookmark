@@ -8,7 +8,7 @@ export function AnimePage() {
     <Main layout="fixed" icon={Tv} breadcrumbs={[{ label: "Anime" }]} className="px-0">
       <AnimeFilter className="px-4" />
 
-      <AnimeContent className="px-4" />
+      <AnimeContent className="p-4" />
     </Main>
   );
 }

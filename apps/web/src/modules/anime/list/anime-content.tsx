@@ -2,9 +2,7 @@ import { useNavigate } from "@tanstack/react-router";
 import { EmptyContent } from "@/components/empty-content";
 import { InfiniteScroll } from "@/components/infinite-scroll";
 import { QueryError } from "@/components/query-error";
-import { cn } from "@/lib/utils";
 import { AnimeCard } from "../card";
-import { EmptyAnime } from "../components/empty";
 import { useAnimeQuery } from "../hooks/use-anime-query";
 import { AnimeLoadingState } from "./anime-loading-state";
 
@@ -35,45 +33,29 @@ export function AnimeContent({ className }: Props) {
     );
   }
 
-  const flatItems = query.data.pages.flatMap((page) => page.items);
-
-  if (query.isEmptyDataset) {
-    return (
-      <div className={cn("py-4", className)}>
-        <EmptyAnime />
-      </div>
-    );
-  }
-
-  if (query.isEmpty) {
-    return (
-      <div className={cn("py-4", className)}>
-        <EmptyContent
-          show
-          title="No matches"
-          description="Try adjusting your filters."
-          action={{ label: "Reset filters", onClick: clearFilters }}
-        />
-      </div>
-    );
-  }
-
   return (
     <InfiniteScroll
       onLoadMore={query.fetchNextPage}
       hasNextPage={query.hasNextPage}
       isFetchingNextPage={query.isFetchingNextPage}
       nextPageError={query.isFetchNextPageError ? query.error : null}
-      className={cn("py-4", className)}
+      className={className}
     >
       <div
         className="grid gap-4"
         style={{ gridTemplateColumns: "repeat(auto-fill, minmax(160px, 1fr))" }}
       >
-        {flatItems.map((item) => (
+        {query.flatItems.map((item) => (
           <AnimeCard key={item.id} anime={item} />
         ))}
       </div>
+
+      <EmptyContent
+        show={query.flatItems.length === 0}
+        title={query.hasFilter ? "No matching anime" : "No anime yet"}
+        description={query.hasFilter ? "Try adjusting your filters or search query." : ""}
+        action={query.hasFilter ? { label: "Reset filters", onClick: clearFilters } : undefined}
+      />
     </InfiniteScroll>
   );
 }

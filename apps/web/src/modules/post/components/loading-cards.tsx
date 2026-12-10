@@ -37,9 +37,7 @@ export function LoadingCards({ count }: Props) {
   return (
     <div
       className="grid gap-4"
-      style={{
-        gridTemplateColumns: `repeat(auto-fill, minmax(${cardMinWidth}px, 1fr))`,
-      }}
+      style={{ gridTemplateColumns: `repeat(auto-fill, minmax(${cardMinWidth}px, 1fr))` }}
     >
       {Array.from({ length: count }).map((_, i) => (
         <Skeleton

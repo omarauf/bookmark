@@ -38,16 +38,18 @@ export function useAnimeQuery() {
   }, [resetInfiniteQueryPagination]);
 
   const flatItems = query.data?.pages.flatMap((page) => page.items) ?? [];
+  const hasFilter = search.q?.trim() || search.genre || search.year || search.minRating;
 
   const isSettled = query.isSuccess;
   const isEmpty = isSettled && flatItems.length === 0;
-  const isEmptyDataset =
-    isEmpty &&
-    search.page === 1 &&
-    !search.q?.trim() &&
-    !search.genre &&
-    !search.year &&
-    !search.minRating;
+  const isEmptyDataset = isEmpty && search.page === 1 && !hasFilter;
 
-  return { ...query, isEmpty, isEmptyDataset };
+  return {
+    ...query,
+    flatItems,
+    hasFilter,
+    isSettled,
+    isEmpty,
+    isEmptyDataset,
+  };
 }

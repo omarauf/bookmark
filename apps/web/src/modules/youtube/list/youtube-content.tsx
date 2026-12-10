@@ -2,9 +2,7 @@ import { useNavigate } from "@tanstack/react-router";
 import { EmptyContent } from "@/components/empty-content";
 import { InfiniteScroll } from "@/components/infinite-scroll";
 import { QueryError } from "@/components/query-error";
-import { cn } from "@/lib/utils";
 import { YoutubeCard } from "../card";
-import { EmptyYoutube } from "../components/empty";
 import { useYoutubeQuery } from "../hooks/use-youtube-query";
 import { YoutubeLoadingState } from "./youtube-loading-state";
 
@@ -36,28 +34,6 @@ export function YoutubeContent({ className }: Props) {
       />
     );
   }
-  const flatItems = query.data.pages.flatMap((page) => page.items);
-
-  if (query.isEmptyDataset) {
-    return (
-      <div className={cn("py-4", className)}>
-        <EmptyYoutube />
-      </div>
-    );
-  }
-
-  if (query.isEmpty) {
-    return (
-      <div className={cn("py-4", className)}>
-        <EmptyContent
-          show
-          title="No matches"
-          description="Try adjusting your filters."
-          action={{ label: "Reset filters", onClick: clearFilters }}
-        />
-      </div>
-    );
-  }
 
   return (
     <InfiniteScroll
@@ -65,18 +41,23 @@ export function YoutubeContent({ className }: Props) {
       hasNextPage={query.hasNextPage}
       isFetchingNextPage={query.isFetchingNextPage}
       nextPageError={query.isFetchNextPageError ? query.error : null}
-      className={cn("py-4", className)}
+      className={className}
     >
       <div
         className="grid gap-4"
-        style={{
-          gridTemplateColumns: "repeat(auto-fill, minmax(240px, 1fr))",
-        }}
+        style={{ gridTemplateColumns: "repeat(auto-fill, minmax(240px, 1fr))" }}
       >
-        {flatItems.map((item) => (
+        {query.flatItems.map((item) => (
           <YoutubeCard key={item.id} youtube={item} />
         ))}
       </div>
+
+      <EmptyContent
+        show={query.flatItems.length === 0}
+        title={query.hasFilter ? "No matching videos" : "No videos yet"}
+        description={query.hasFilter ? "Try adjusting your filters or search query." : ""}
+        action={query.hasFilter ? { label: "Reset filters", onClick: clearFilters } : undefined}
+      />
     </InfiniteScroll>
   );
 }

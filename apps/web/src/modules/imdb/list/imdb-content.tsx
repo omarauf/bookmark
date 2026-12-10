@@ -1,31 +1,57 @@
-import { useSearch } from "@tanstack/react-router";
-import { ContentSkeleton } from "@/components/content-skeleton";
+import { useNavigate } from "@tanstack/react-router";
 import { EmptyContent } from "@/components/empty-content";
 import { InfiniteScroll } from "@/components/infinite-scroll";
 import { QueryError } from "@/components/query-error";
+import { cn } from "@/lib/utils";
 import { ImdbCard } from "../card";
 import { EmptyImdb } from "../components/empty";
 import { useImdbQuery } from "../hooks/use-imdb-query";
+import { ImdbLoadingState } from "./imdb-loading-state";
 
-export function ImdbContent() {
+export function ImdbContent({ className }: { className?: string }) {
   const query = useImdbQuery();
-  const search = useSearch({ from: "/_authenticated/imdb/" });
-  if (query.isPending) return <ContentSkeleton />;
-  if (!query.data)
+  const navigate = useNavigate({ from: "/imdb/" });
+
+  if (query.isPending) {
+    return <ImdbLoadingState className={className} />;
+  }
+
+  if (!query.data) {
     return (
-      <QueryError
-        title="Couldn't load IMDb titles"
-        error={query.error}
-        onRetry={() => void query.refetch()}
-        isRetrying={query.isFetching}
-      />
+      <div className={cn("py-4", className)}>
+        <QueryError
+          title="Couldn't load IMDb titles"
+          error={query.error}
+          onRetry={() => void query.refetch()}
+          isRetrying={query.isFetching}
+        />
+      </div>
     );
+  }
+
   const flatItems = query.data.pages.flatMap((page) => page.items);
-  if (flatItems.length === 0) {
-    return search.q?.trim() || search.genre || search.year || search.minRating || search.kind ? (
-      <EmptyContent show title="No matches" description="Try adjusting your filters." />
-    ) : (
-      <EmptyImdb />
+
+  if (query.isEmptyDataset) {
+    return (
+      <div className={cn("py-4", className)}>
+        <EmptyImdb />
+      </div>
+    );
+  }
+
+  if (query.isEmpty) {
+    return (
+      <div className={cn("py-4", className)}>
+        <EmptyContent
+          show
+          title="No matches"
+          description="Try adjusting your filters."
+          action={{
+            label: "Reset filters",
+            onClick: () => void navigate({ search: { page: 1 } }),
+          }}
+        />
+      </div>
     );
   }
 
@@ -35,7 +61,7 @@ export function ImdbContent() {
       hasNextPage={query.hasNextPage}
       isFetchingNextPage={query.isFetchingNextPage}
       nextPageError={query.isFetchNextPageError ? query.error : null}
-      className="py-4"
+      className={cn("py-4", className)}
     >
       <div
         className="grid gap-4"

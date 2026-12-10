@@ -2,7 +2,13 @@ import { useImdbQuery } from "../hooks/use-imdb-query";
 
 export function ImdbTotalNumber() {
   const query = useImdbQuery();
-  const total = query.data?.pages[0]?.total ?? 0;
+  const total = query.data?.pages[0]?.total;
 
-  return <span className="text-muted-foreground/60">Total Items: {total.toLocaleString()}</span>;
+  if (total === undefined) return null;
+
+  return (
+    <span className="text-muted-foreground text-sm">
+      {total.toLocaleString()} {total === 1 ? "title" : "titles"}
+    </span>
+  );
 }

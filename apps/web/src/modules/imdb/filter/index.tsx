@@ -1,52 +1,68 @@
 import { useQuery } from "@tanstack/react-query";
 import { useNavigate, useSearch } from "@tanstack/react-router";
-import { ImdbSchemas } from "@workspace/contracts/views/imdb";
-import { Clapperboard, Eye, Film, MonitorPlay, Pen, Search, Star } from "lucide-react";
-import { useEffect } from "react";
+import { Search } from "lucide-react";
+import { useEffect, useMemo } from "react";
 import { useAppForm } from "@/components/form";
 import { Button } from "@/components/ui/button";
 import { orpc } from "@/integrations/orpc";
 import { cn } from "@/lib/utils";
-import { containsData } from "@/utils/object";
 import { SyncButton } from "../components/sync";
 import { ImdbTotalNumber } from "../components/total-number";
+import { AddImdbTitleDialog } from "../dialogs/add-title";
 
-export function ImdbFilter() {
+export function ImdbFilter({ className }: { className?: string }) {
   const search = useSearch({ from: "/_authenticated/imdb/" });
   const navigate = useNavigate({ from: "/imdb/" });
-
   const genres = useQuery(orpc.imdb.genres.queryOptions());
-
-  const filterData = ImdbSchemas.filter.safeParse(search);
+  const { q, kind, genre, sortBy, minRating, year } = search;
+  const filterValues = useMemo(
+    () => ({ q, kind: kind ?? ("all" as const), genre, sortBy: sortBy ?? "addedAt", minRating }),
+    [q, kind, genre, sortBy, minRating],
+  );
 
   const form = useAppForm({
-    defaultValues: search,
+    defaultValues: filterValues,
     listeners: {
       onChange({ formApi }) {
-        const { ...rest } = formApi.state.values;
-        navigate({ to: "/imdb", search: (prev) => ({ ...prev, ...rest, page: 1 }) });
+        if (formApi.state.isDefaultValue) return;
+        const values = formApi.state.values;
+        void navigate({
+          search: (prev) => ({
+            ...prev,
+            q: values.q,
+            kind: values.kind === "movie" || values.kind === "tv" ? values.kind : undefined,
+            genre: values.genre,
+            sortBy: values.sortBy === "addedAt" ? undefined : values.sortBy,
+            minRating: Number.isFinite(values.minRating) ? values.minRating : undefined,
+            page: 1,
+          }),
+        });
       },
       onChangeDebounceMs: 500,
     },
   });
 
-  const clearFilter = () => {
-    navigate({ to: ".", search: undefined });
-    form.reset(undefined);
-  };
-
-  useEffect(() => form.reset(search), [search, form.reset]);
-
-  const hasData = containsData(filterData.data);
+  useEffect(() => form.reset(filterValues), [filterValues, form.reset]);
+  const hasFilters = Boolean(
+    q?.trim() ||
+      kind ||
+      genre ||
+      year !== undefined ||
+      minRating !== undefined ||
+      (sortBy && sortBy !== "addedAt"),
+  );
 
   return (
-    <div className="flex flex-wrap items-center gap-3 border-border/50 border-b py-3">
+    <div
+      className={cn("flex flex-wrap items-center gap-3 border-border/50 border-b pb-3", className)}
+    >
       <form.AppField name="q">
         {(field) => (
           <field.Input
             placeholder="Search titles..."
-            classNames={{ wrapper: "w-64" }}
+            classNames={{ wrapper: "w-48" }}
             icon={Search}
+            clearOnEmpty
           />
         )}
       </form.AppField>
@@ -56,25 +72,11 @@ export function ImdbFilter() {
           <field.ToggleGroup
             variant="outline"
             size="sm"
+            defaultValue="all"
             options={[
-              { label: "movie", value: "movie", icon: Film },
-              { label: "tv", value: "tv", icon: MonitorPlay },
-            ]}
-          />
-        )}
-      </form.AppField>
-
-      <form.AppField name="sortBy">
-        {(field) => (
-          <field.Select
-            icon={Star}
-            size="sm"
-            placeholder="Sort By"
-            classNames={{ wrapper: "w-36" }}
-            options={[
-              { label: "Added", value: "addedAt" },
-              { label: "Rating", value: "rating" },
-              { label: "Year", value: "year" },
+              { label: "All", value: "all" },
+              { label: "Movies", value: "movie" },
+              { label: "TV", value: "tv" },
             ]}
           />
         )}
@@ -83,50 +85,55 @@ export function ImdbFilter() {
       <form.AppField name="genre">
         {(field) => (
           <field.Select
-            icon={Clapperboard}
-            placeholder="Genre"
             size="sm"
-            classNames={{ wrapper: "w-36" }}
-            options={genres.data?.map((genre) => ({ label: genre, value: genre }))}
+            placeholder="Genre"
+            classNames={{ wrapper: "w-28" }}
+            options={genres.data?.map((name) => ({ label: name, value: name }))}
           />
         )}
       </form.AppField>
 
-      <form.AppField name="minRating">
-        {(field) => <field.Number placeholder="Min Rating" classNames={{ wrapper: "w-36" }} />}
-      </form.AppField>
-
-      <ImdbTotalNumber />
-
-      <div className="grow" />
-
-      <SyncButton />
-
-      <form.AppField name="mode">
+      <form.AppField name="sortBy">
         {(field) => (
-          <field.ToggleGroup
-            variant="outline"
+          <field.Select
             size="sm"
+            placeholder="Sort by"
+            classNames={{ wrapper: "w-36" }}
             options={[
-              { label: "View", value: "view", icon: Eye },
-              { label: "Update", value: "update", icon: Pen },
+              { label: "Recently added", value: "addedAt" },
+              { label: "Rating", value: "rating" },
+              { label: "Year", value: "year" },
             ]}
           />
         )}
       </form.AppField>
 
-      <Button
-        variant={hasData ? "secondary" : "ghost"}
-        size="sm"
-        disabled={!hasData}
-        onClick={clearFilter}
-        className={cn(
-          "transition-all",
-          hasData ? "text-foreground" : "text-muted-foreground opacity-50",
+      <form.AppField name="minRating">
+        {(field) => (
+          <field.Number
+            placeholder="Min rating"
+            min={0}
+            max={10}
+            step={0.1}
+            classNames={{ wrapper: "w-28" }}
+          />
         )}
-      >
-        Reset
-      </Button>
+      </form.AppField>
+
+      <ImdbTotalNumber />
+
+      <div className="ml-auto flex items-center gap-2">
+        <Button
+          variant="ghost"
+          size="sm"
+          disabled={!hasFilters}
+          onClick={() => void navigate({ search: { page: 1 } })}
+        >
+          Reset
+        </Button>
+        <AddImdbTitleDialog />
+        <SyncButton />
+      </div>
     </div>
   );
 }

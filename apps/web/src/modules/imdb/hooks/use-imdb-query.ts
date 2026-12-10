@@ -37,5 +37,18 @@ export function useImdbQuery() {
     return () => resetInfiniteQueryPagination();
   }, [resetInfiniteQueryPagination]);
 
-  return query;
+  const flatItems = query.data?.pages.flatMap((page) => page.items) ?? [];
+
+  const isSettled = query.isSuccess;
+  const isEmpty = isSettled && flatItems.length === 0;
+  const isEmptyDataset =
+    isEmpty &&
+    search.page === 1 &&
+    !search.q?.trim() &&
+    !search.genre &&
+    search.year === undefined &&
+    search.minRating === undefined &&
+    !search.kind;
+
+  return { ...query, isEmpty, isEmptyDataset };
 }

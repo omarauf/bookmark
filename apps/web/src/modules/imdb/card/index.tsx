@@ -1,42 +1,26 @@
-import { useSearch } from "@tanstack/react-router";
 import type { ImdbItem } from "@workspace/contracts/views/imdb";
 import { Film, MonitorPlay, Star } from "lucide-react";
-import { useState } from "react";
 import { Card } from "@/components/ui/card";
+import { useBoolean } from "@/hooks/use-boolean";
 import { cn } from "@/lib/utils";
 import { ImdbDetailsDialog } from "../dialogs/details";
-import { ImdbUpdateDialog } from "../dialogs/update";
 
 type Props = {
   imdb: ImdbItem;
 };
 
 export function ImdbCard({ imdb }: Props) {
-  const [detailsOpen, setDetailsOpen] = useState(false);
-  const [updateOpen, setUpdateOpen] = useState(false);
-
-  const updateMode = useSearch({
-    from: "/_authenticated/imdb/",
-    select: (s) => s.mode === "update",
-  });
+  const dialog = useBoolean();
 
   const rating = imdb.rating ?? 0;
   const ratingColor =
     rating >= 7 ? "text-emerald-500" : rating >= 5 ? "text-amber-500" : "text-rose-500";
 
-  const handleClick = () => {
-    if (updateMode) {
-      setUpdateOpen(true);
-    } else {
-      setDetailsOpen(true);
-    }
-  };
-
   return (
     <>
       <Card
         className="group cursor-pointer gap-1 overflow-hidden border-border/50 bg-transparent p-0 shadow-none transition-colors hover:border-foreground/30"
-        onClick={handleClick}
+        onClick={dialog.setTrue}
       >
         {/* Poster */}
         <div className="relative aspect-2/3 overflow-hidden bg-muted">
@@ -88,8 +72,7 @@ export function ImdbCard({ imdb }: Props) {
         </div>
       </Card>
 
-      <ImdbDetailsDialog imdb={imdb} open={detailsOpen} onOpenChange={setDetailsOpen} />
-      <ImdbUpdateDialog item={imdb} open={updateOpen} onOpenChange={setUpdateOpen} />
+      <ImdbDetailsDialog imdb={imdb} open={dialog.value} onOpenChange={dialog.setValue} />
     </>
   );
 }

@@ -5,10 +5,10 @@ import { ImdbContent } from "./imdb-content";
 
 export function ImdbPage() {
   return (
-    <Main layout="fixed" island icon={Film} breadcrumbs={[{ label: "IMDB" }]}>
-      <ImdbFilter />
+    <Main layout="fixed" icon={Film} breadcrumbs={[{ label: "IMDb" }]} className="px-0">
+      <ImdbFilter className="px-4" />
 
-      <ImdbContent />
+      <ImdbContent className="px-4" />
     </Main>
   );
 }

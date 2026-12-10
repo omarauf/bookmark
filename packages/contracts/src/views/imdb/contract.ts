@@ -24,6 +24,11 @@ export const ImdbSchemas = {
     request: z.object({ id: z.uuid() }),
     response: ImdbSchema,
   },
+
+  add: {
+    request: z.object({ source: z.string().trim().min(1).max(2048) }),
+    response: z.object({ id: z.uuid() }),
+  },
 };
 
 export type ImdbItem = z.infer<typeof ImdbSchema>;

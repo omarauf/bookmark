@@ -6,24 +6,29 @@ const OMDB_KEY = env.OMDB_API_KEY;
 
 async function getByImdbId(
   imdbId: string,
-): Promise<[ImdbDetails, undefined] | [undefined, string]> {
+  signal?: AbortSignal,
+): Promise<[ImdbDetails, undefined] | [undefined, string, "not_found"?]> {
   if (!isImdbId(imdbId)) {
     return [undefined, "Invalid IMDb ID"];
   }
 
-  const omdbRes = await fetch(`http://www.omdbapi.com/?i=${imdbId}&plot=full&apikey=${OMDB_KEY}`);
+  const omdbRes = await fetch(`https://www.omdbapi.com/?i=${imdbId}&plot=full&apikey=${OMDB_KEY}`, {
+    signal,
+  });
 
   if (!omdbRes.ok) {
     return [undefined, "Failed to fetch movie data"];
   }
 
-  const result = await omdbRes.json();
+  const result = (await omdbRes.json()) as ImdbDetails & { Error?: string };
 
   if (result.Response === "False") {
-    return [undefined, "Movie not found"];
+    const error = result.Error ?? "Failed to fetch movie data";
+    const notFound = /^(movie not found|incorrect imdb id)[.!]?$/i.test(error);
+    return [undefined, error, notFound ? "not_found" : undefined];
   }
 
-  return [result as ImdbDetails, undefined];
+  return [result, undefined];
 }
 
 async function getByTitle(

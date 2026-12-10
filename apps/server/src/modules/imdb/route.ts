@@ -5,6 +5,8 @@ import { protectedProcedure } from "@/lib/orpc";
 import { items } from "@/modules/item/schema";
 import { createSingleJob } from "@/modules/job/service";
 import { mapItemToImdb } from "./mapper";
+import { fetchImdbItem, findImdbItem, saveImdbItem } from "./service";
+import { parseImdbTitleId } from "./utils";
 
 export const imdbRouter = {
   list: protectedProcedure
@@ -13,16 +15,19 @@ export const imdbRouter = {
     .handler(async ({ input }) => {
       const offset = (input.page - 1) * input.perPage;
 
-      const { q, kind, genre, year, minRating } = input;
+      const { kind, genre, year, minRating } = input;
+      const q = input.q?.trim();
 
       const conditions = and(
         eq(items.platform, "imdb"),
         isNull(items.deletedAt),
         q ? ilike(items.caption, `%${q}%`) : undefined,
         kind ? sql`${items.metadata}->>'kind' = ${kind}` : undefined,
-        genre ? sql`${items.metadata}->'genre' ? ${genre}` : undefined,
+        genre ? sql`${items.metadata}->'genres' ? ${genre}` : undefined,
         year ? sql`${items.metadata}->>'year' = ${String(year)}` : undefined,
-        minRating ? sql`(${items.metadata}->>'rating')::float >= ${minRating}` : undefined,
+        minRating !== undefined
+          ? sql`(${items.metadata}->>'rating')::float >= ${minRating}`
+          : undefined,
       );
 
       const orderBy = {
@@ -43,7 +48,7 @@ export const imdbRouter = {
           },
           limit: input.perPage,
           offset: offset,
-          orderBy: orderBy,
+          orderBy: [orderBy, desc(items.id)],
         }),
 
         // Count query
@@ -62,14 +67,39 @@ export const imdbRouter = {
     }),
 
   genres: protectedProcedure.output(ImdbSchemas.genres.response).handler(async () => {
+    const genre = sql<string>`jsonb_array_elements_text(${items.metadata}->'genres')`;
     const result = await db
-      .select({ genre: sql<string>`jsonb_array_elements_text(metadata->'genre')` })
+      .selectDistinct({ genre })
       .from(items)
       .where(and(eq(items.platform, "imdb"), isNull(items.deletedAt)))
-      .groupBy(sql`jsonb_array_elements_text(metadata->'genre')`);
+      .orderBy(genre);
 
     return result.map((row) => row.genre);
   }),
+
+  add: protectedProcedure
+    .input(ImdbSchemas.add.request)
+    .output(ImdbSchemas.add.response)
+    .errors({
+      BAD_REQUEST: { message: "Enter an IMDb title URL or an ID starting with tt." },
+      CONFLICT: { message: "Already in your library." },
+      NOT_FOUND: { message: "No movie or TV series found for that IMDb ID." },
+      BAD_GATEWAY: { message: "Couldn't fetch title details. Try again." },
+    })
+    .handler(async ({ input: { source }, errors }) => {
+      const imdbId = parseImdbTitleId(source);
+      if (!imdbId) throw errors.BAD_REQUEST();
+      if (await findImdbItem(imdbId)) throw errors.CONFLICT();
+
+      const item = await fetchImdbItem(imdbId).catch((cause: unknown) => {
+        throw errors.BAD_GATEWAY({ cause });
+      });
+      if (!item) throw errors.NOT_FOUND();
+
+      const saved = await saveImdbItem(item);
+      if (!saved) throw errors.CONFLICT();
+      return saved;
+    }),
 
   sync: protectedProcedure.handler(async () => {
     const job = await createSingleJob({ type: "imdb_discover", status: "pending", payload: {} });

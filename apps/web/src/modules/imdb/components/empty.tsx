@@ -1,48 +1,22 @@
-import { useNavigate } from "@tanstack/react-router";
-import { CircleAlert } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { Film } from "lucide-react";
 import {
   Empty,
-  EmptyContent,
   EmptyDescription,
   EmptyHeader,
   EmptyMedia,
   EmptyTitle,
 } from "@/components/ui/empty";
-import { cn } from "@/lib/utils";
 
-type Props = {
-  hasFilter?: boolean;
-  className?: string;
-};
-
-export function EmptyImdb({ hasFilter, className }: Props) {
-  const navigate = useNavigate();
-
+export function EmptyImdb() {
   return (
-    <Empty className={cn("border border-dashed", className)}>
+    <Empty className="border border-dashed">
       <EmptyHeader>
         <EmptyMedia variant="icon">
-          <CircleAlert />
+          <Film />
         </EmptyMedia>
-        <EmptyTitle>[ No IMDB Results Found ]</EmptyTitle>
-        <EmptyDescription>
-          {hasFilter
-            ? "No IMDB results match your search. Try a different keyword."
-            : "Get started by searching for your favorite movies or TV shows."}
-        </EmptyDescription>
+        <EmptyTitle>No IMDb titles yet</EmptyTitle>
+        <EmptyDescription>Add a title or sync your bookmarks.</EmptyDescription>
       </EmptyHeader>
-      {hasFilter && (
-        <EmptyContent>
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={() => navigate({ to: ".", search: undefined })}
-          >
-            Clear Search
-          </Button>
-        </EmptyContent>
-      )}
     </Empty>
   );
 }

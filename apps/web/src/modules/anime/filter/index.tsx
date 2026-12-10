@@ -91,8 +91,6 @@ export function AnimeFilter({ className }: Props) {
 
       <div className="grow" />
 
-      <SyncButton />
-
       <Button
         variant={hasData ? "secondary" : "ghost"}
         size="sm"
@@ -105,6 +103,8 @@ export function AnimeFilter({ className }: Props) {
       >
         Reset
       </Button>
+
+      <SyncButton />
     </div>
   );
 }

@@ -1,7 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { useNavigate, useSearch } from "@tanstack/react-router";
 import { AnimeSchemas } from "@workspace/contracts/views/anime";
-import { Clapperboard, Eye, Pen, Search, Star } from "lucide-react";
+import { Clapperboard, Search, Star } from "lucide-react";
 import { useEffect } from "react";
 import { useAppForm } from "@/components/form";
 import { Button } from "@/components/ui/button";
@@ -92,19 +92,6 @@ export function AnimeFilter({ className }: Props) {
       <div className="grow" />
 
       <SyncButton />
-
-      <form.AppField name="mode">
-        {(field) => (
-          <field.ToggleGroup
-            variant="outline"
-            size="sm"
-            options={[
-              { label: "View", value: "view", icon: Eye },
-              { label: "Update", value: "update", icon: Pen },
-            ]}
-          />
-        )}
-      </form.AppField>
 
       <Button
         variant={hasData ? "secondary" : "ghost"}

@@ -1,42 +1,26 @@
-import { useSearch } from "@tanstack/react-router";
 import type { Anime } from "@workspace/contracts/views/anime";
 import { Star, Tv } from "lucide-react";
-import { useState } from "react";
 import { Card } from "@/components/ui/card";
+import { useBoolean } from "@/hooks/use-boolean";
 import { cn } from "@/lib/utils";
 import { AnimeDetailsDialog } from "../dialogs/details";
-import { AnimeUpdateDialog } from "../dialogs/update";
 
 type Props = {
   anime: Anime;
 };
 
 export function AnimeCard({ anime }: Props) {
-  const [detailsOpen, setDetailsOpen] = useState(false);
-  const [updateOpen, setUpdateOpen] = useState(false);
+  const dialog = useBoolean();
 
   const rating = anime.rating ?? 0;
   const ratingColor =
     rating >= 7 ? "text-emerald-500" : rating >= 5 ? "text-amber-500" : "text-rose-500";
 
-  const updateMode = useSearch({
-    from: "/_authenticated/anime/",
-    select: (s) => s.mode === "update",
-  });
-
-  const handleClick = () => {
-    if (updateMode) {
-      setUpdateOpen(true);
-    } else {
-      setDetailsOpen(true);
-    }
-  };
-
   return (
     <>
       <Card
         className="group cursor-pointer gap-1 overflow-hidden border-border/50 bg-transparent p-0 shadow-none transition-colors hover:border-foreground/30"
-        onClick={handleClick}
+        onClick={dialog.setTrue}
       >
         {/* Poster */}
         <div className="relative aspect-2/3 overflow-hidden bg-muted">
@@ -86,8 +70,7 @@ export function AnimeCard({ anime }: Props) {
         </div>
       </Card>
 
-      <AnimeDetailsDialog anime={anime} open={detailsOpen} onOpenChange={setDetailsOpen} />
-      <AnimeUpdateDialog item={anime} open={updateOpen} onOpenChange={setUpdateOpen} />
+      <AnimeDetailsDialog anime={anime} open={dialog.value} onOpenChange={dialog.setValue} />
     </>
   );
 }

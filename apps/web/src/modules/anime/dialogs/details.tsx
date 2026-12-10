@@ -1,3 +1,4 @@
+import { useQueryClient } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import type { Anime } from "@workspace/contracts/views/anime";
 import { Calendar, Clock, ExternalLink, Layers, Star, Tv, Users } from "lucide-react";
@@ -6,7 +7,9 @@ import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { KeyValue } from "@/components/ui/key-value";
 import { Separator } from "@/components/ui/separator";
+import { orpc } from "@/integrations/orpc";
 import { cn } from "@/lib/utils";
+import { ItemUpdateForm } from "@/modules/common/form/update-item";
 
 type Props = {
   anime: Anime;
@@ -15,6 +18,12 @@ type Props = {
 };
 
 export function AnimeDetailsDialog({ anime, open, onOpenChange }: Props) {
+  const queryClient = useQueryClient();
+  const close = () => onOpenChange(false);
+  const onSuccess = async () => {
+    await queryClient.invalidateQueries({ queryKey: orpc.anime.list.key() });
+  };
+
   const rating = anime.rating ?? 0;
   const ratingColor =
     rating >= 7 ? "text-emerald-500" : rating >= 5 ? "text-amber-500" : "text-rose-500";
@@ -22,7 +31,7 @@ export function AnimeDetailsDialog({ anime, open, onOpenChange }: Props) {
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent
-        className="flex h-auto w-full flex-col gap-0 overflow-hidden border border-border/50 bg-background p-0 shadow-2xl sm:max-w-6xl sm:flex-row"
+        className="grid max-h-[90dvh] grid-cols-1 gap-0 overflow-y-auto border border-border/50 bg-black p-0 text-white shadow-2xl sm:max-w-2xl lg:h-[min(85dvh,64rem)] lg:max-w-6xl lg:grid-cols-[2fr_minmax(0,3fr)_minmax(0,3fr)] lg:grid-rows-1 lg:overflow-hidden"
         initialFocus={false}
       >
         <DialogTitle className="sr-only">{anime.caption ?? anime.externalId}</DialogTitle>
@@ -31,12 +40,12 @@ export function AnimeDetailsDialog({ anime, open, onOpenChange }: Props) {
         </DialogDescription>
 
         {/* Poster Column */}
-        <div className="relative aspect-2/3 h-fit w-3/5 shrink-0 overflow-hidden bg-muted">
+        <div className="relative h-[32dvh] overflow-hidden bg-muted lg:h-full">
           {anime.poster ? (
             <img
               src={anime.poster}
               alt={anime.caption ?? anime.externalId}
-              className="h-full w-full object-cover"
+              className="h-full w-full object-contain"
               loading="lazy"
             />
           ) : (
@@ -57,7 +66,7 @@ export function AnimeDetailsDialog({ anime, open, onOpenChange }: Props) {
 
           {/* Rating Badge */}
           {rating > 0 && (
-            <div className="absolute top-3 right-3 flex items-center gap-1 bg-background/90 px-2 py-1 backdrop-blur-sm">
+            <div className="absolute top-3 right-12 flex items-center gap-1 bg-background/90 px-2 py-1 backdrop-blur-sm lg:right-3">
               <Star className={cn("h-3 w-3", ratingColor)} />
               <span className={cn("font-semibold text-[11px]", ratingColor)}>
                 {rating.toFixed(1)}
@@ -67,7 +76,7 @@ export function AnimeDetailsDialog({ anime, open, onOpenChange }: Props) {
         </div>
 
         {/* Details Column */}
-        <div className="flex flex-1 flex-col overflow-y-auto">
+        <div className="min-w-0 lg:overflow-y-auto">
           {/* Header */}
           <div className="space-y-2 border-border/50 border-b p-5 pr-10">
             <div className="flex items-start justify-between gap-3">
@@ -126,7 +135,7 @@ export function AnimeDetailsDialog({ anime, open, onOpenChange }: Props) {
                     variant="secondary"
                     className="text-muted-foreground uppercase"
                     render={
-                      <Link to="/anime" search={{ genre: g }} onClick={() => onOpenChange(false)}>
+                      <Link to="/anime" search={{ genre: g }} onClick={close}>
                         {g}
                       </Link>
                     }
@@ -183,7 +192,7 @@ export function AnimeDetailsDialog({ anime, open, onOpenChange }: Props) {
                 className="border-border/30 border-b"
                 icon={<Calendar className="h-3 w-3" />}
                 label="Aired"
-                value={`${anime.startDate}${anime.endDate ? ` — ${anime.endDate}` : ""}`}
+                value={`${anime.startDate}${anime.endDate ? ` to ${anime.endDate}` : ""}`}
               />
             )}
 
@@ -227,6 +236,18 @@ export function AnimeDetailsDialog({ anime, open, onOpenChange }: Props) {
               />
             )}
           </div>
+        </div>
+
+        <div className="flex min-w-0 flex-col border-border/50 border-t lg:overflow-y-auto lg:border-t-0 lg:border-l lg:pt-8">
+          {open && (
+            <ItemUpdateForm
+              item={anime}
+              className="min-h-144"
+              ratingInput="number"
+              onClose={close}
+              onSuccess={onSuccess}
+            />
+          )}
         </div>
       </DialogContent>
     </Dialog>

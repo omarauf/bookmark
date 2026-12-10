@@ -14,11 +14,18 @@ import { getError } from "@/utils/error";
 type Props = {
   item: UpdateItem;
   className?: string;
+  ratingInput?: "stars" | "number";
   onClose?: () => void;
   onSuccess?: () => void | Promise<void>;
 };
 
-export function ItemUpdateForm({ item, className, onClose, onSuccess }: Props) {
+export function ItemUpdateForm({
+  item,
+  className,
+  ratingInput = "stars",
+  onClose,
+  onSuccess,
+}: Props) {
   const formId = useId();
   const favoriteId = useId();
 
@@ -69,13 +76,17 @@ export function ItemUpdateForm({ item, className, onClose, onSuccess }: Props) {
     >
       <div className="flex items-start justify-between gap-3">
         <form.AppField name="rate">
-          {(field) => (
-            <field.StarRating
-              classNames={{ wrapper: "w-fit" }}
-              disabled={updateMutation.isPending}
-              label="Rating"
-            />
-          )}
+          {(field) =>
+            ratingInput === "number" ? (
+              <field.Number label="Rating" placeholder="0-10" min={0} max={10} />
+            ) : (
+              <field.StarRating
+                classNames={{ wrapper: "w-fit" }}
+                disabled={updateMutation.isPending}
+                label="Rating"
+              />
+            )
+          }
         </form.AppField>
 
         <form.AppField name="favorite">

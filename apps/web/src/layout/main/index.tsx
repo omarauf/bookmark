@@ -116,7 +116,7 @@ export function Main({
           "flex grow flex-col px-4 pb-6",
 
           // If layout is fixed, make the main container flex and grow
-          layout === "fixed" && "flex grow flex-col overflow-hidden pb-0",
+          layout === "fixed" && "min-h-0 overflow-clip pb-0 [overflow-clip-margin:8px]",
           island && "rounded-xl bg-background",
 
           // If layout is not shrink, set the max-width

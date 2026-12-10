@@ -1,4 +1,4 @@
-import { useSearch } from "@tanstack/react-router";
+import { useNavigate } from "@tanstack/react-router";
 import { EmptyContent } from "@/components/empty-content";
 import { InfiniteScroll } from "@/components/infinite-scroll";
 import { QueryError } from "@/components/query-error";
@@ -14,7 +14,13 @@ type Props = {
 
 export function YoutubeContent({ className }: Props) {
   const query = useYoutubeQuery();
-  const search = useSearch({ from: "/_authenticated/youtube/" });
+  const navigate = useNavigate({ from: "/youtube/" });
+
+  const clearFilters = () => {
+    void navigate({
+      search: (previous) => ({ ...previous, q: undefined, downloadStatus: undefined, page: 1 }),
+    });
+  };
 
   if (query.isPending) {
     return <YoutubeLoadingState className={className} />;
@@ -32,11 +38,24 @@ export function YoutubeContent({ className }: Props) {
   }
   const flatItems = query.data.pages.flatMap((page) => page.items);
 
-  if (flatItems.length === 0) {
-    return search.q?.trim() || search.downloadStatus ? (
-      <EmptyContent show title="No matches" description="Try adjusting your filters." />
-    ) : (
-      <EmptyYoutube />
+  if (query.isEmptyDataset) {
+    return (
+      <div className={cn("py-4", className)}>
+        <EmptyYoutube />
+      </div>
+    );
+  }
+
+  if (query.isEmpty) {
+    return (
+      <div className={cn("py-4", className)}>
+        <EmptyContent
+          show
+          title="No matches"
+          description="Try adjusting your filters."
+          action={{ label: "Reset filters", onClick: clearFilters }}
+        />
+      </div>
     );
   }
 

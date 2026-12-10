@@ -37,5 +37,12 @@ export function useYoutubeQuery() {
     return () => resetInfiniteQueryPagination();
   }, [resetInfiniteQueryPagination]);
 
-  return query;
+  const flatItems = query.data?.pages.flatMap((page) => page.items) ?? [];
+
+  const isSettled = query.isSuccess;
+  const isEmpty = isSettled && flatItems.length === 0;
+  const isEmptyDataset =
+    isEmpty && search.page === 1 && !search.q?.trim() && !search.downloadStatus;
+
+  return { ...query, isEmpty, isEmptyDataset };
 }

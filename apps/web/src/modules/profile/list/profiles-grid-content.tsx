@@ -1,18 +1,25 @@
-import { useSearch } from "@tanstack/react-router";
+import { useNavigate } from "@tanstack/react-router";
 import { User } from "lucide-react";
-import { ContentSkeleton } from "@/components/content-skeleton";
 import { EmptyContent } from "@/components/empty-content";
 import { InfiniteScroll } from "@/components/infinite-scroll";
 import { QueryError } from "@/components/query-error";
 import { ProfileCard } from "../components/card";
 import { useProfileQuery } from "../hooks/use-profile-query";
+import { ProfilesGridLoadingState } from "./profiles-grid-loading-state";
 
 export function ProfilesGridContent() {
   const query = useProfileQuery();
+  const navigate = useNavigate({ from: "/profiles/" });
 
-  const { platform, username } = useSearch({ from: "/_authenticated/profiles/" });
-  if (query.isPending) return <ContentSkeleton />;
-  if (!query.data)
+  const clearFilters = () => {
+    void navigate({ search: { page: 1 } });
+  };
+
+  if (query.isPending) {
+    return <ProfilesGridLoadingState />;
+  }
+
+  if (!query.data) {
     return (
       <QueryError
         title="Couldn't load profiles"
@@ -21,8 +28,7 @@ export function ProfilesGridContent() {
         isRetrying={query.isFetching}
       />
     );
-  const flatItems = query.data.pages.flatMap((page) => page.items);
-  const hasFilter = !!(platform || username?.trim());
+  }
 
   return (
     <InfiniteScroll
@@ -34,20 +40,19 @@ export function ProfilesGridContent() {
     >
       <div
         className="grid gap-4"
-        style={{
-          gridTemplateColumns: "repeat(auto-fill, minmax(260px, 1fr))",
-        }}
+        style={{ gridTemplateColumns: "repeat(auto-fill, minmax(260px, 1fr))" }}
       >
-        {flatItems.map((profile) => (
+        {query.flatItems.map((profile) => (
           <ProfileCard key={profile.id} profile={profile} />
         ))}
       </div>
 
       <EmptyContent
-        show={flatItems.length === 0}
+        show={query.flatItems.length === 0}
         icon={User}
-        title={hasFilter ? "No matching profiles" : "No profiles yet"}
-        description={hasFilter ? "Try adjusting your filters or search query." : ""}
+        title={query.hasFilter ? "No matching profiles" : "No profiles yet"}
+        description={query.hasFilter ? "Try adjusting your filters or search query." : ""}
+        action={query.hasFilter ? { label: "Reset filters", onClick: clearFilters } : undefined}
       />
     </InfiniteScroll>
   );

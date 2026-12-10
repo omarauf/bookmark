@@ -17,20 +17,20 @@ export function ProfileViewToggle() {
       <Button
         variant={view === "card" ? "secondary" : "ghost"}
         size="icon"
-        className={cn("h-7 w-7", view === "card" && "bg-background shadow-sm")}
+        className={cn("h-6 w-6", view === "card" && "bg-background shadow-sm")}
         onClick={() => setView("card")}
         aria-label="Card view"
       >
-        <LayoutGrid className="h-4 w-4" />
+        <LayoutGrid className="size-3" />
       </Button>
       <Button
         variant={view === "table" ? "secondary" : "ghost"}
         size="icon"
-        className={cn("h-7 w-7", view === "table" && "bg-background shadow-sm")}
+        className={cn("h-6 w-6", view === "table" && "bg-background shadow-sm")}
         onClick={() => setView("table")}
         aria-label="Table view"
       >
-        <Table2 className="h-4 w-4" />
+        <Table2 className="size-3" />
       </Button>
     </div>
   );

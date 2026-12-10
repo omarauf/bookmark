@@ -40,7 +40,10 @@ export function ProfileFilter({ className }: Props) {
 
   return (
     <div
-      className={cn("flex items-center justify-between gap-3 border-b bg-background", className)}
+      className={cn(
+        "flex items-center justify-between gap-3 border-border/50 border-b bg-background pb-3",
+        className,
+      )}
     >
       <form.AppField name="username">
         {(field) => (

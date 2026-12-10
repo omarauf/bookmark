@@ -51,5 +51,19 @@ export function useProfileQuery() {
     return () => resetInfiniteQueryPagination();
   }, [resetInfiniteQueryPagination]);
 
-  return query;
+  const flatItems = query.data?.pages.flatMap((page) => page.items) ?? [];
+  const hasFilter = search.platform || search.username?.trim();
+
+  const isSettled = query.isSuccess;
+  const isEmpty = isSettled && flatItems.length === 0;
+  const isEmptyDataset = isEmpty && search.page === 1 && !hasFilter;
+
+  return {
+    ...query,
+    flatItems,
+    hasFilter,
+    isSettled,
+    isEmpty,
+    isEmptyDataset,
+  };
 }

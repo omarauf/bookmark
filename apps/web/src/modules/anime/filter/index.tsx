@@ -10,6 +10,7 @@ import { cn } from "@/lib/utils";
 import { containsData } from "@/utils/object";
 import { SyncButton } from "../components/sync";
 import { AnimeTotalNumber } from "../components/total-number";
+import { AddAnimeDialog } from "../dialogs/add-anime";
 
 type Props = {
   className?: string;
@@ -104,7 +105,10 @@ export function AnimeFilter({ className }: Props) {
         Reset
       </Button>
 
-      <SyncButton />
+      <div className="flex items-center gap-2">
+        <AddAnimeDialog />
+        <SyncButton />
+      </div>
     </div>
   );
 }

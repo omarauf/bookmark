@@ -5,6 +5,8 @@ import { protectedProcedure } from "@/lib/orpc";
 import { items } from "@/modules/item/schema";
 import { createSingleJob } from "@/modules/job/service";
 import { mapItemToAnime } from "./mapper";
+import { fetchAnimeItem, findAnimeItem, saveAnimeItem } from "./service";
+import { parseAnimeId } from "./utils";
 
 export const animeRouter = {
   list: protectedProcedure
@@ -72,6 +74,30 @@ export const animeRouter = {
 
     return result.map((row) => row.genre);
   }),
+
+  add: protectedProcedure
+    .input(AnimeSchemas.add.request)
+    .output(AnimeSchemas.add.response)
+    .errors({
+      BAD_REQUEST: { message: "Enter a MyAnimeList anime URL or a numeric anime ID." },
+      CONFLICT: { message: "Already in your library." },
+      NOT_FOUND: { message: "This anime is unavailable on MyAnimeList." },
+      BAD_GATEWAY: { message: "Couldn't fetch anime details. Try again." },
+    })
+    .handler(async ({ input: { source }, errors }) => {
+      const animeId = parseAnimeId(source);
+      if (!animeId) throw errors.BAD_REQUEST();
+      if (await findAnimeItem(animeId)) throw errors.CONFLICT();
+
+      const fetched = await fetchAnimeItem(animeId).catch((cause: unknown) => {
+        throw errors.BAD_GATEWAY({ cause });
+      });
+      if (!fetched) throw errors.NOT_FOUND();
+
+      const saved = await saveAnimeItem(fetched.item);
+      if (!saved) throw errors.CONFLICT();
+      return saved;
+    }),
 
   sync: protectedProcedure.handler(async () => {
     const job = await createSingleJob({

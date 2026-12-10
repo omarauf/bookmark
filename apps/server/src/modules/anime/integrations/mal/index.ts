@@ -39,16 +39,18 @@ const fields = [
 
 async function getByAnimeId(
   animeId: string,
-): Promise<[MalAnimeDetails, undefined] | [undefined, string]> {
+  signal?: AbortSignal,
+): Promise<[MalAnimeDetails, undefined] | [undefined, string, number]> {
   const res = await fetch(`https://api.myanimelist.net/v2/anime/${animeId}?fields=${fields}`, {
     headers: {
       "X-MAL-CLIENT-ID": MAL_CLIENT_ID,
       Accept: "application/json",
     },
+    signal,
   });
 
   if (!res.ok) {
-    return [undefined, `MAL API error: ${res.status} ${res.statusText}`];
+    return [undefined, `MAL API error: ${res.status} ${res.statusText}`, res.status];
   }
 
   const data = (await res.json()) as MalAnimeDetails;

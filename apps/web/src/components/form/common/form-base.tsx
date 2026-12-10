@@ -63,7 +63,7 @@ export function FormBase({
       data-invalid={isInvalid}
       orientation={horizontal ? "horizontal" : undefined}
       className={cn(
-        "h-fit",
+        "h-fit w-auto",
         horizontal && "items-center! flex justify-between",
         classNames?.wrapper,
       )}

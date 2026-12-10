@@ -5,10 +5,10 @@ import { AnimeContent } from "./anime-content";
 
 export function AnimePage() {
   return (
-    <Main icon={Tv} breadcrumbs={[{ label: "Anime" }]}>
-      <AnimeFilter />
+    <Main layout="fixed" icon={Tv} breadcrumbs={[{ label: "Anime" }]} className="px-0">
+      <AnimeFilter className="px-4" />
 
-      <AnimeContent />
+      <AnimeContent className="px-4" />
     </Main>
   );
 }

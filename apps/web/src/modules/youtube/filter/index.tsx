@@ -1,19 +1,17 @@
-import { useNavigate, useSearch } from "@tanstack/react-router";
 import type { ListYoutube } from "@workspace/contracts/views/youtube";
-import { cn } from "cn";
 import { Search } from "lucide-react";
-import { Input } from "@/components/ui/input";
-import {
-  Select,
-  SelectContent,
-  SelectGroup,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
-import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { useEffect, useMemo } from "react";
+import { useAppForm } from "@/components/form";
+import { cn } from "@/lib/utils";
 import { SyncButton } from "../components/sync";
 import { AddYoutubeVideoDialog } from "../dialogs/add-video";
+import { youtubeRoute } from "../queries";
+
+const downloadOptions = [
+  { value: "both", label: "Both" },
+  { value: "downloaded", label: "Downloaded" },
+  { value: "not_downloaded", label: "Not downloaded" },
+];
 
 const sortOptions = [
   { value: "addedAt", label: "Recently added" },
@@ -27,68 +25,63 @@ type Props = {
 };
 
 export function YoutubeFilter({ className }: Props) {
-  const search = useSearch({ from: "/_authenticated/youtube/" });
-  const navigate = useNavigate({ from: "/youtube/" });
+  const { q, downloadStatus, sortBy } = youtubeRoute.useSearch();
+  const navigate = youtubeRoute.useNavigate();
 
-  const setFilter = <K extends "q" | "downloadStatus" | "sortBy">(
-    key: K,
-    value: ListYoutube[K],
-  ) => {
-    void navigate({
-      search: (prev) => ({ ...prev, [key]: value, page: 1 }),
-    });
-  };
+  const filterValues = useMemo(
+    () => ({
+      q,
+      downloadStatus: downloadStatus ?? ("both" as const),
+      sortBy: sortBy ?? ("addedAt" as const),
+    }),
+    [q, downloadStatus, sortBy],
+  );
+
+  const form = useAppForm({
+    defaultValues: filterValues,
+    listeners: {
+      onChangeDebounceMs: 500,
+      onChange({ formApi }) {
+        if (formApi.state.isDefaultValue) return;
+
+        const values = formApi.state.values;
+        void navigate({
+          search: (previous) => ({
+            ...previous,
+            q: values.q,
+            downloadStatus: values.downloadStatus === "both" ? undefined : values.downloadStatus,
+            sortBy: values.sortBy === "addedAt" ? undefined : values.sortBy,
+            page: 1,
+          }),
+        });
+      },
+    },
+  });
+
+  useEffect(() => form.reset(filterValues), [filterValues, form.reset]);
 
   return (
     <div
       className={cn("flex flex-wrap items-center gap-3 border-border/50 border-b pb-3", className)}
     >
-      <div className="relative min-w-50 max-w-sm flex-1">
-        <Search className="absolute top-1/2 left-3 h-3.5 w-3.5 -translate-y-1/2 text-muted-foreground" />
-        <Input
-          placeholder="Search youtube..."
-          value={search.q ?? ""}
-          onChange={(e) => setFilter("q", e.target.value || undefined)}
-          className="h-8 border-border/50 pl-8 text-xs"
-        />
-      </div>
+      <form.AppField name="q">
+        {(field) => (
+          <field.Input
+            placeholder="Search youtube..."
+            icon={Search}
+            clearOnEmpty
+            classNames={{ wrapper: "w-64" }}
+          />
+        )}
+      </form.AppField>
 
-      <Tabs
-        value={search.downloadStatus ?? "both"}
-        onValueChange={(value) =>
-          setFilter(
-            "downloadStatus",
-            value === "downloaded" || value === "not_downloaded" ? value : undefined,
-          )
-        }
-      >
-        <TabsList aria-label="Download status">
-          <TabsTrigger value="both">Both</TabsTrigger>
-          <TabsTrigger value="downloaded">Downloaded</TabsTrigger>
-          <TabsTrigger value="not_downloaded">Not downloaded</TabsTrigger>
-        </TabsList>
-      </Tabs>
+      <form.AppField name="downloadStatus">
+        {(field) => <field.Tabs options={downloadOptions} />}
+      </form.AppField>
 
-      <Select
-        items={sortOptions}
-        value={search.sortBy ?? "addedAt"}
-        onValueChange={(value) => {
-          if (value) setFilter("sortBy", value === "addedAt" ? undefined : value);
-        }}
-      >
-        <SelectTrigger aria-label="Sort videos">
-          <SelectValue />
-        </SelectTrigger>
-        <SelectContent>
-          <SelectGroup>
-            {sortOptions.map((option) => (
-              <SelectItem key={option.value} value={option.value}>
-                {option.label}
-              </SelectItem>
-            ))}
-          </SelectGroup>
-        </SelectContent>
-      </Select>
+      <form.AppField name="sortBy">
+        {(field) => <field.Select options={sortOptions} />}
+      </form.AppField>
 
       <div className="ml-auto flex items-center gap-2">
         <AddYoutubeVideoDialog />

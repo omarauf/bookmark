@@ -1,22 +1,29 @@
 import * as React from "react";
 
-import { useCallbackRef } from "@/hooks/use-callback-ref";
-
 export function useDebouncedCallback<T extends (...args: never[]) => unknown>(
   callback: T,
   delay: number,
 ) {
-  const handleCallback = useCallbackRef(callback);
+  const callbackRef = React.useRef(callback);
+  React.useLayoutEffect(() => {
+    callbackRef.current = callback;
+  });
+
   const debounceTimerRef = React.useRef(0);
+
   React.useEffect(() => () => window.clearTimeout(debounceTimerRef.current), []);
 
-  const setValue = React.useCallback(
-    (...args: Parameters<T>) => {
+  return React.useMemo(() => {
+    function cancel() {
       window.clearTimeout(debounceTimerRef.current);
-      debounceTimerRef.current = window.setTimeout(() => handleCallback(...args), delay);
-    },
-    [handleCallback, delay],
-  );
+    }
 
-  return setValue;
+    function debounced(...args: Parameters<T>) {
+      cancel();
+      debounceTimerRef.current = window.setTimeout(() => callbackRef.current(...args), delay);
+    }
+
+    debounced.cancel = cancel;
+    return debounced;
+  }, [delay]);
 }

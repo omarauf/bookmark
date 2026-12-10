@@ -11,7 +11,11 @@ import { containsData } from "@/utils/object";
 import { SyncButton } from "../components/sync";
 import { AnimeTotalNumber } from "../components/total-number";
 
-export function AnimeFilter() {
+type Props = {
+  className?: string;
+};
+
+export function AnimeFilter({ className }: Props) {
   const search = useSearch({ from: "/_authenticated/anime/" });
   const navigate = useNavigate({ from: "/anime/" });
 
@@ -24,7 +28,7 @@ export function AnimeFilter() {
     listeners: {
       onChange({ formApi }) {
         const { ...rest } = formApi.state.values;
-        navigate({ to: "/imdb", search: (prev) => ({ ...prev, ...rest, page: 1 }) });
+        navigate({ to: "/anime", search: (prev) => ({ ...prev, ...rest, page: 1 }) });
       },
       onChangeDebounceMs: 500,
     },
@@ -40,7 +44,9 @@ export function AnimeFilter() {
   const hasData = containsData(filterData.data);
 
   return (
-    <div className="flex flex-wrap items-center gap-3 border-border/50 border-b px-6 py-3">
+    <div
+      className={cn("flex flex-wrap items-center gap-3 border-border/50 border-b pb-3", className)}
+    >
       <form.AppField name="q">
         {(field) => (
           <field.Input
@@ -56,7 +62,6 @@ export function AnimeFilter() {
           <field.Select
             icon={Clapperboard}
             placeholder="Genre"
-            size="sm"
             classNames={{ wrapper: "w-36" }}
             options={genresQuery.data?.map((genre) => ({ label: genre, value: genre }))}
           />
@@ -67,7 +72,6 @@ export function AnimeFilter() {
         {(field) => (
           <field.Select
             icon={Star}
-            size="sm"
             placeholder="Sort By"
             classNames={{ wrapper: "w-36" }}
             options={[

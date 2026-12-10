@@ -1,17 +1,30 @@
-import { useSearch } from "@tanstack/react-router";
-import { ContentSkeleton } from "@/components/content-skeleton";
+import { useNavigate } from "@tanstack/react-router";
 import { EmptyContent } from "@/components/empty-content";
 import { InfiniteScroll } from "@/components/infinite-scroll";
 import { QueryError } from "@/components/query-error";
+import { cn } from "@/lib/utils";
 import { AnimeCard } from "../card";
 import { EmptyAnime } from "../components/empty";
 import { useAnimeQuery } from "../hooks/use-anime-query";
+import { AnimeLoadingState } from "./anime-loading-state";
 
-export function AnimeContent() {
+type Props = {
+  className?: string;
+};
+
+export function AnimeContent({ className }: Props) {
   const query = useAnimeQuery();
-  const search = useSearch({ from: "/_authenticated/anime/" });
-  if (query.isPending) return <ContentSkeleton />;
-  if (!query.data)
+  const navigate = useNavigate({ from: "/anime/" });
+
+  const clearFilters = () => {
+    void navigate({ search: { page: 1 } });
+  };
+
+  if (query.isPending) {
+    return <AnimeLoadingState className={className} />;
+  }
+
+  if (!query.data) {
     return (
       <QueryError
         title="Couldn't load anime"
@@ -20,12 +33,28 @@ export function AnimeContent() {
         isRetrying={query.isFetching}
       />
     );
+  }
+
   const flatItems = query.data.pages.flatMap((page) => page.items);
-  if (flatItems.length === 0) {
-    return search.q?.trim() || search.genre || search.year || search.minRating ? (
-      <EmptyContent show title="No matches" description="Try adjusting your filters." />
-    ) : (
-      <EmptyAnime />
+
+  if (query.isEmptyDataset) {
+    return (
+      <div className={cn("py-4", className)}>
+        <EmptyAnime />
+      </div>
+    );
+  }
+
+  if (query.isEmpty) {
+    return (
+      <div className={cn("py-4", className)}>
+        <EmptyContent
+          show
+          title="No matches"
+          description="Try adjusting your filters."
+          action={{ label: "Reset filters", onClick: clearFilters }}
+        />
+      </div>
     );
   }
 
@@ -35,13 +64,11 @@ export function AnimeContent() {
       hasNextPage={query.hasNextPage}
       isFetchingNextPage={query.isFetchingNextPage}
       nextPageError={query.isFetchNextPageError ? query.error : null}
-      className="px-6 py-4"
+      className={cn("py-4", className)}
     >
       <div
         className="grid gap-4"
-        style={{
-          gridTemplateColumns: "repeat(auto-fill, minmax(160px, 1fr))",
-        }}
+        style={{ gridTemplateColumns: "repeat(auto-fill, minmax(160px, 1fr))" }}
       >
         {flatItems.map((item) => (
           <AnimeCard key={item.id} anime={item} />

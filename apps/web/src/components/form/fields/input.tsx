@@ -1,5 +1,6 @@
-import { type ComponentType, type SVGProps, useId } from "react";
+import { type ComponentType, type SVGProps, useEffect, useId, useState } from "react";
 import { Input } from "@/components/ui/input";
+import { useDebouncedCallback } from "@/hooks/use-debounced-callback";
 import { cn } from "@/lib/utils";
 import { FormBase, type FormControlProps } from "../common/form-base";
 import { FormFloating } from "../common/form-floating";
@@ -12,6 +13,7 @@ type Props = FormControlProps & {
   type?: "text" | "email" | "password";
   variant?: "default" | "floating";
   clearOnEmpty?: boolean;
+  debounceMs?: number;
   className?: string;
   classNames?: {
     input?: string;
@@ -28,27 +30,55 @@ export function InputField({
   type,
   variant = "default",
   clearOnEmpty = false,
+  debounceMs = 0,
   icon: Icon,
   ...props
 }: Props) {
   const id = useId();
   const field = useFieldContext<string | number | undefined>();
+  const [inputValue, setInputValue] = useState(field.state.value ?? "");
   const isInvalid = field.state.meta.isTouched && !field.state.meta.isValid;
 
-  const handleChange = (value: string) => {
+  const updateValue = (value: string) => {
     if (clearOnEmpty && value === "") {
       field.handleChange(undefined);
     } else {
       field.handleChange(value);
     }
   };
+  const debouncedUpdate = useDebouncedCallback(updateValue, debounceMs);
+
+  useEffect(() => {
+    debouncedUpdate.cancel();
+    setInputValue(field.state.value ?? "");
+    return debouncedUpdate.cancel;
+  }, [field.state.value, debouncedUpdate]);
+
+  const handleChange = (value: string) => {
+    if (debounceMs > 0) {
+      setInputValue(value);
+      debouncedUpdate(value);
+    } else {
+      updateValue(value);
+    }
+  };
+
+  const handleBlur = () => {
+    if (debounceMs > 0) {
+      debouncedUpdate.cancel();
+      if (inputValue !== (field.state.value ?? "")) {
+        updateValue(String(inputValue));
+      }
+    }
+    field.handleBlur();
+  };
 
   const comp = (
     <Input
       id={id}
       name={field.name}
-      value={field.state.value || ""}
-      onBlur={field.handleBlur}
+      value={debounceMs > 0 ? inputValue : (field.state.value ?? "")}
+      onBlur={handleBlur}
       placeholder={variant === "default" ? placeholder : ""}
       type={type}
       onChange={(e) => handleChange(e.target.value)}
@@ -84,4 +114,8 @@ export function InputField({
       )}
     </FormBase>
   );
+}
+
+export function DebouncedInputField({ debounceMs = 300, ...props }: Props) {
+  return <InputField {...props} debounceMs={debounceMs} />;
 }

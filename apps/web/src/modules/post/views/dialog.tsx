@@ -1,6 +1,5 @@
 import type { Post } from "@workspace/contracts/views/post";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
-import { ScrollArea } from "@/components/ui/scroll-area";
 import { cn } from "@/lib/utils";
 import { PostUpdateForm } from "../components/update-form";
 import { InstagramDialogContent } from "./instagram/dialog";
@@ -40,9 +39,7 @@ export function PostDialog({ post, onClose }: Props) {
 
         <section className="flex min-h-0 min-w-0 flex-col border-white/20 border-t lg:border-t-0 lg:border-l">
           <header className="shrink-0 border-white/20 border-b px-5 py-4">Update item</header>
-          <ScrollArea className="h-[min(36rem,75dvh)] min-h-0 lg:h-auto lg:flex-1">
-            <PostUpdateForm post={post} />
-          </ScrollArea>
+          <PostUpdateForm post={post} />
         </section>
       </DialogContent>
     </Dialog>

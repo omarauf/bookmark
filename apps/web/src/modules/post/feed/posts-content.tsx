@@ -34,13 +34,15 @@ export function PostsContent({ className }: Props) {
     search.to
   );
 
-  if (postQuery.isPending)
+  if (postQuery.isPending) {
     return (
       <div className={className}>
-        <LoadingCards count={45} />
+        <LoadingCards count={20} />
       </div>
     );
-  if (!postQuery.data)
+  }
+
+  if (!postQuery.data) {
     return (
       <QueryError
         title="Couldn't load posts"
@@ -49,6 +51,8 @@ export function PostsContent({ className }: Props) {
         isRetrying={postQuery.isFetching}
       />
     );
+  }
+
   const isEmpty = flatItems?.length === 0;
 
   return (

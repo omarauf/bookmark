@@ -10,6 +10,7 @@ import {
   ServerCrash,
   ShieldAlert,
   ShieldBan,
+  Sparkles,
   Tags,
   Tv,
   Upload,
@@ -73,7 +74,10 @@ export const navGroups: NavGroup[] = [
   },
   {
     title: "Background Jobs",
-    items: [{ title: "Jobs", url: "/jobs", icon: Workflow }],
+    items: [
+      { title: "Jobs", url: "/jobs", icon: Workflow },
+      { title: "AI tagger", url: "/ai-tagger", icon: Sparkles },
+    ],
   },
   {
     title: "System",

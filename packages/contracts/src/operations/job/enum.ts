@@ -11,6 +11,7 @@ export const JobTypeEnum = z.enum([
   "youtube_discover",
   "youtube_fetch",
   "youtube_download",
+  "ai_tag_item",
 ]);
 export type JobType = z.infer<typeof JobTypeEnum>;
 export const JobTypeValues = JobTypeEnum.options as [JobType, ...JobType[]];

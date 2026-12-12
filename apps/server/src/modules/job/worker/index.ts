@@ -1,6 +1,7 @@
 import type { Job } from "@workspace/contracts/job";
 import { claimJobs, completeJob, failClaimedJob } from "../service";
 import { WorkerScheduler } from "../worker-scheduler";
+import { processAiTagItem } from "./ai-tag/item";
 import { processAnimeDiscover } from "./anime/discover";
 import { processAnimeFetch } from "./anime/fetch";
 import { processImdbDiscover } from "./imdb/discover";
@@ -94,6 +95,9 @@ async function processJob(job: Job) {
         break;
       case "youtube_download":
         await processYoutubeDownload(job);
+        break;
+      case "ai_tag_item":
+        await processAiTagItem(job);
         break;
       default:
         throw new Error(`Unknown job type: ${job.type}`);

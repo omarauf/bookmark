@@ -1,3 +1,4 @@
+import { aiTaggerRouter } from "@/modules/ai-tagger/route";
 import { animeRouter } from "@/modules/anime/route";
 import { collectionRouter } from "@/modules/collection/route";
 import { browseRouter } from "@/modules/file-manager/browse.route";
@@ -28,4 +29,5 @@ export const appRouter = {
   imdb: imdbRouter,
   anime: animeRouter,
   youtube: youtubeRouter,
+  aiTagger: aiTaggerRouter,
 };

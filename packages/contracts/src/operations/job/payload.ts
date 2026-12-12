@@ -55,6 +55,10 @@ const YoutubeDownloadPayloadSchema = z.object({
   needsMerge: z.boolean().optional(),
 });
 
+const AiTagItemPayloadSchema = z.object({
+  resultId: z.string(),
+});
+
 export const JobPayloadSchemas = {
   downloadMedia: DownloadMediaPayloadSchema,
   scrapeUpload: ScrapeUploadPayloadSchema,
@@ -66,6 +70,7 @@ export const JobPayloadSchemas = {
   youtubeDiscover: YoutubeDiscoverPayloadSchema,
   youtubeFetch: YoutubeFetchPayloadSchema,
   youtubeDownload: YoutubeDownloadPayloadSchema,
+  aiTagItem: AiTagItemPayloadSchema,
 };
 
 export const JobPayloadSchema = z.union([
@@ -79,4 +84,5 @@ export const JobPayloadSchema = z.union([
   YoutubeDiscoverPayloadSchema,
   YoutubeFetchPayloadSchema,
   YoutubeDownloadPayloadSchema,
+  AiTagItemPayloadSchema,
 ]);

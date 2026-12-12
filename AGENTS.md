@@ -50,9 +50,10 @@ Ingest pipeline
 - **Ingest / IngestPayload**: Ingest is the upload record (`filename, platform, validPost/invalidPost`). Payload is the normalized batch: `items + relations + downloadTasks + invalidItems`.
 
 Background jobs
-- **Job**: async work unit. Types: `import_upload, import_process, download_media, *_discover, *_fetch, youtube_download`. Status: `pending, processing, retrying, completed, failed, cancelled`.
+- **Job**: async work unit. Types: `import_upload, import_process, download_media, *_discover, *_fetch, youtube_download, ai_tag_item`. Status: `pending, processing, retrying, completed, failed, cancelled`.
 - **JobIngest**: named batch (e.g. discover spawns one fetch job per id; post-process spawns one `download_media` per attachment).
 - **JobLog**: `debug|info|warn|error` line scoped to a `jobId`.
+- **AiTagRun / AiTagResult**: an AI tagging request (filter + model + caps) and its per-item outcome. Results record added and created tags and collections so a run can be undone. One `ai_tag_item` job per result.
 
 Storage
 - **File Manager**: generic S3 storage outside the graph. `Folder/FolderTree` + `File` (`s3Key, folderId, mimeType`); `BrowseItem` is either.

@@ -18,6 +18,7 @@ import { Route as errors503RouteImport } from './routes/(errors)/503'
 import { Route as AuthSignInRouteImport } from './routes/_auth/sign-in'
 import { Route as AuthenticatedIndexRouteImport } from './routes/_authenticated/index'
 import { Route as AuthenticatedPostsRouteRouteImport } from './routes/_authenticated/posts/route'
+import { Route as AuthenticatedAiTaggerIndexRouteImport } from './routes/_authenticated/ai-tagger/index'
 import { Route as AuthenticatedAnimeIndexRouteImport } from './routes/_authenticated/anime/index'
 import { Route as AuthenticatedAssetsFormRouteImport } from './routes/_authenticated/assets/form'
 import { Route as AuthenticatedCollectionsIndexRouteImport } from './routes/_authenticated/collections/index'
@@ -84,6 +85,12 @@ const AuthenticatedPostsRouteRoute = AuthenticatedPostsRouteRouteImport.update({
   path: '/posts',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedAiTaggerIndexRoute =
+  AuthenticatedAiTaggerIndexRouteImport.update({
+    id: '/ai-tagger/',
+    path: '/ai-tagger/',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 const AuthenticatedAnimeIndexRoute = AuthenticatedAnimeIndexRouteImport.update({
   id: '/anime/',
   path: '/anime/',
@@ -216,6 +223,7 @@ export interface FileRoutesByFullPath {
   '/posts/twitter': typeof AuthenticatedPostsTwitterRoute
   '/profiles/$id': typeof AuthenticatedProfilesIdRoute
   '/scrapes/$id': typeof AuthenticatedScrapesIdRoute
+  '/ai-tagger/': typeof AuthenticatedAiTaggerIndexRoute
   '/anime/': typeof AuthenticatedAnimeIndexRoute
   '/collections/': typeof AuthenticatedCollectionsIndexRoute
   '/file-manager/': typeof AuthenticatedFileManagerIndexRoute
@@ -246,6 +254,7 @@ export interface FileRoutesByTo {
   '/posts/twitter': typeof AuthenticatedPostsTwitterRoute
   '/profiles/$id': typeof AuthenticatedProfilesIdRoute
   '/scrapes/$id': typeof AuthenticatedScrapesIdRoute
+  '/ai-tagger': typeof AuthenticatedAiTaggerIndexRoute
   '/anime': typeof AuthenticatedAnimeIndexRoute
   '/collections': typeof AuthenticatedCollectionsIndexRoute
   '/file-manager': typeof AuthenticatedFileManagerIndexRoute
@@ -279,6 +288,7 @@ export interface FileRoutesById {
   '/_authenticated/posts/twitter': typeof AuthenticatedPostsTwitterRoute
   '/_authenticated/profiles/$id': typeof AuthenticatedProfilesIdRoute
   '/_authenticated/scrapes/$id': typeof AuthenticatedScrapesIdRoute
+  '/_authenticated/ai-tagger/': typeof AuthenticatedAiTaggerIndexRoute
   '/_authenticated/anime/': typeof AuthenticatedAnimeIndexRoute
   '/_authenticated/collections/': typeof AuthenticatedCollectionsIndexRoute
   '/_authenticated/file-manager/': typeof AuthenticatedFileManagerIndexRoute
@@ -312,6 +322,7 @@ export interface FileRouteTypes {
     | '/posts/twitter'
     | '/profiles/$id'
     | '/scrapes/$id'
+    | '/ai-tagger/'
     | '/anime/'
     | '/collections/'
     | '/file-manager/'
@@ -342,6 +353,7 @@ export interface FileRouteTypes {
     | '/posts/twitter'
     | '/profiles/$id'
     | '/scrapes/$id'
+    | '/ai-tagger'
     | '/anime'
     | '/collections'
     | '/file-manager'
@@ -374,6 +386,7 @@ export interface FileRouteTypes {
     | '/_authenticated/posts/twitter'
     | '/_authenticated/profiles/$id'
     | '/_authenticated/scrapes/$id'
+    | '/_authenticated/ai-tagger/'
     | '/_authenticated/anime/'
     | '/_authenticated/collections/'
     | '/_authenticated/file-manager/'
@@ -464,6 +477,13 @@ declare module '@tanstack/react-router' {
       path: '/posts'
       fullPath: '/posts'
       preLoaderRoute: typeof AuthenticatedPostsRouteRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/ai-tagger/': {
+      id: '/_authenticated/ai-tagger/'
+      path: '/ai-tagger'
+      fullPath: '/ai-tagger/'
+      preLoaderRoute: typeof AuthenticatedAiTaggerIndexRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/anime/': {
@@ -652,6 +672,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedJobsIdRoute: typeof AuthenticatedJobsIdRoute
   AuthenticatedProfilesIdRoute: typeof AuthenticatedProfilesIdRoute
   AuthenticatedScrapesIdRoute: typeof AuthenticatedScrapesIdRoute
+  AuthenticatedAiTaggerIndexRoute: typeof AuthenticatedAiTaggerIndexRoute
   AuthenticatedAnimeIndexRoute: typeof AuthenticatedAnimeIndexRoute
   AuthenticatedCollectionsIndexRoute: typeof AuthenticatedCollectionsIndexRoute
   AuthenticatedFileManagerIndexRoute: typeof AuthenticatedFileManagerIndexRoute
@@ -671,6 +692,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedJobsIdRoute: AuthenticatedJobsIdRoute,
   AuthenticatedProfilesIdRoute: AuthenticatedProfilesIdRoute,
   AuthenticatedScrapesIdRoute: AuthenticatedScrapesIdRoute,
+  AuthenticatedAiTaggerIndexRoute: AuthenticatedAiTaggerIndexRoute,
   AuthenticatedAnimeIndexRoute: AuthenticatedAnimeIndexRoute,
   AuthenticatedCollectionsIndexRoute: AuthenticatedCollectionsIndexRoute,
   AuthenticatedFileManagerIndexRoute: AuthenticatedFileManagerIndexRoute,

@@ -8,7 +8,7 @@ export function ImdbPage() {
     <Main layout="fixed" icon={Film} breadcrumbs={[{ label: "IMDb" }]} className="px-0">
       <ImdbFilter className="px-4" />
 
-      <ImdbContent className="px-4" />
+      <ImdbContent className="p-4" />
     </Main>
   );
 }

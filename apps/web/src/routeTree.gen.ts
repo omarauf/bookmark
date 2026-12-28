@@ -19,7 +19,6 @@ import { Route as AuthSignInRouteImport } from './routes/_auth/sign-in'
 import { Route as AuthenticatedIndexRouteImport } from './routes/_authenticated/index'
 import { Route as AuthenticatedPostsRouteRouteImport } from './routes/_authenticated/posts/route'
 import { Route as AuthenticatedAiTaggerIndexRouteImport } from './routes/_authenticated/ai-tagger/index'
-import { Route as AuthenticatedAiTaggerIdRouteImport } from './routes/_authenticated/ai-tagger/$id'
 import { Route as AuthenticatedAnimeIndexRouteImport } from './routes/_authenticated/anime/index'
 import { Route as AuthenticatedAssetsFormRouteImport } from './routes/_authenticated/assets/form'
 import { Route as AuthenticatedCollectionsIndexRouteImport } from './routes/_authenticated/collections/index'
@@ -92,11 +91,6 @@ const AuthenticatedAiTaggerIndexRoute =
     path: '/ai-tagger/',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
-const AuthenticatedAiTaggerIdRoute = AuthenticatedAiTaggerIdRouteImport.update({
-  id: '/ai-tagger/$id',
-  path: '/ai-tagger/$id',
-  getParentRoute: () => AuthenticatedRouteRoute,
-} as any)
 const AuthenticatedAnimeIndexRoute = AuthenticatedAnimeIndexRouteImport.update({
   id: '/anime/',
   path: '/anime/',
@@ -223,7 +217,6 @@ export interface FileRoutesByFullPath {
   '/500': typeof errors500Route
   '/503': typeof errors503Route
   '/sign-in': typeof AuthSignInRoute
-  '/ai-tagger/$id': typeof AuthenticatedAiTaggerIdRoute
   '/assets/form': typeof AuthenticatedAssetsFormRoute
   '/jobs/$id': typeof AuthenticatedJobsIdRoute
   '/posts/tiktok': typeof AuthenticatedPostsTiktokRoute
@@ -255,7 +248,6 @@ export interface FileRoutesByTo {
   '/503': typeof errors503Route
   '/sign-in': typeof AuthSignInRoute
   '/': typeof AuthenticatedIndexRoute
-  '/ai-tagger/$id': typeof AuthenticatedAiTaggerIdRoute
   '/assets/form': typeof AuthenticatedAssetsFormRoute
   '/jobs/$id': typeof AuthenticatedJobsIdRoute
   '/posts/tiktok': typeof AuthenticatedPostsTiktokRoute
@@ -290,7 +282,6 @@ export interface FileRoutesById {
   '/(errors)/503': typeof errors503Route
   '/_auth/sign-in': typeof AuthSignInRoute
   '/_authenticated/': typeof AuthenticatedIndexRoute
-  '/_authenticated/ai-tagger/$id': typeof AuthenticatedAiTaggerIdRoute
   '/_authenticated/assets/form': typeof AuthenticatedAssetsFormRoute
   '/_authenticated/jobs/$id': typeof AuthenticatedJobsIdRoute
   '/_authenticated/posts/tiktok': typeof AuthenticatedPostsTiktokRoute
@@ -325,7 +316,6 @@ export interface FileRouteTypes {
     | '/500'
     | '/503'
     | '/sign-in'
-    | '/ai-tagger/$id'
     | '/assets/form'
     | '/jobs/$id'
     | '/posts/tiktok'
@@ -357,7 +347,6 @@ export interface FileRouteTypes {
     | '/503'
     | '/sign-in'
     | '/'
-    | '/ai-tagger/$id'
     | '/assets/form'
     | '/jobs/$id'
     | '/posts/tiktok'
@@ -391,7 +380,6 @@ export interface FileRouteTypes {
     | '/(errors)/503'
     | '/_auth/sign-in'
     | '/_authenticated/'
-    | '/_authenticated/ai-tagger/$id'
     | '/_authenticated/assets/form'
     | '/_authenticated/jobs/$id'
     | '/_authenticated/posts/tiktok'
@@ -496,13 +484,6 @@ declare module '@tanstack/react-router' {
       path: '/ai-tagger'
       fullPath: '/ai-tagger/'
       preLoaderRoute: typeof AuthenticatedAiTaggerIndexRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
-    }
-    '/_authenticated/ai-tagger/$id': {
-      id: '/_authenticated/ai-tagger/$id'
-      path: '/ai-tagger/$id'
-      fullPath: '/ai-tagger/$id'
-      preLoaderRoute: typeof AuthenticatedAiTaggerIdRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/anime/': {
@@ -687,7 +668,6 @@ const AuthenticatedPostsRouteRouteWithChildren =
 interface AuthenticatedRouteRouteChildren {
   AuthenticatedPostsRouteRoute: typeof AuthenticatedPostsRouteRouteWithChildren
   AuthenticatedIndexRoute: typeof AuthenticatedIndexRoute
-  AuthenticatedAiTaggerIdRoute: typeof AuthenticatedAiTaggerIdRoute
   AuthenticatedAssetsFormRoute: typeof AuthenticatedAssetsFormRoute
   AuthenticatedJobsIdRoute: typeof AuthenticatedJobsIdRoute
   AuthenticatedProfilesIdRoute: typeof AuthenticatedProfilesIdRoute
@@ -708,7 +688,6 @@ interface AuthenticatedRouteRouteChildren {
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedPostsRouteRoute: AuthenticatedPostsRouteRouteWithChildren,
   AuthenticatedIndexRoute: AuthenticatedIndexRoute,
-  AuthenticatedAiTaggerIdRoute: AuthenticatedAiTaggerIdRoute,
   AuthenticatedAssetsFormRoute: AuthenticatedAssetsFormRoute,
   AuthenticatedJobsIdRoute: AuthenticatedJobsIdRoute,
   AuthenticatedProfilesIdRoute: AuthenticatedProfilesIdRoute,

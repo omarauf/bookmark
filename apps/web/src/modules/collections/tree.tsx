@@ -1,4 +1,4 @@
-import type { Collection, CollectionTree } from "@workspace/contracts/collection";
+import type { CollectionTree, CollectionWithCount } from "@workspace/contracts/collection";
 import { ChevronDown, ChevronRight } from "lucide-react";
 import { useState } from "react";
 import { Badge } from "@/components/ui/badge";
@@ -8,7 +8,7 @@ import { DeleteCollectionDialog } from "./dialogs/delete";
 import { UpdateCollectionDialog } from "./dialogs/update";
 import { listToTree } from "./utils";
 
-export function RenderCollectionTree({ collections }: { collections: Collection[] }) {
+export function RenderCollectionTree({ collections }: { collections: CollectionWithCount[] }) {
   const nodes = listToTree(collections);
 
   return (

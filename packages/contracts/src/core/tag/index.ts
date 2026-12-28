@@ -36,7 +36,11 @@ export const TagSchemas = {
   },
 
   delete: {
-    request: z.object({ id: z.string() }),
+    /**
+     * Where the items go: an id moves them there, `null` only detaches them.
+     * When omitted, the delete is refused if any items are attached.
+     */
+    request: z.object({ id: z.uuid(), moveTo: z.uuid().nullable().optional() }),
     response: z.void(),
   },
 };

@@ -3,8 +3,8 @@ import { and, arrayContained, eq, exists, getTableColumns, lte, ne, or, sql } fr
 import { alias } from "drizzle-orm/pg-core";
 import { db } from "@/core/db";
 import { protectedProcedure } from "@/lib/orpc";
-import { collections } from "./schema";
-import { isDescendantPath, normalizePathSafe } from "./service";
+import { collectionItems, collections } from "./schema";
+import { isDescendantPath, moveCollectionItems, normalizePathSafe } from "./service";
 import { getSlugPath } from "./utils";
 
 export const collectionRouter = {
@@ -35,7 +35,11 @@ export const collectionRouter = {
         : undefined;
 
       return await db
-        .select({ ...getTableColumns(collections), value: collections.path })
+        .select({
+          ...getTableColumns(collections),
+          value: collections.path,
+          count: db.$count(collectionItems, eq(collectionItems.collectionId, collections.id)),
+        })
         .from(collections)
         .where(matchingSubtree)
         .orderBy(collections.path, collections.slug);
@@ -48,6 +52,7 @@ export const collectionRouter = {
         label: collections.label,
         color: collections.color,
         parentId: collections.parentId,
+        count: db.$count(collectionItems, eq(collectionItems.collectionId, collections.id)),
       })
       .from(collections)
       .orderBy(collections.path, collections.slug);
@@ -274,20 +279,40 @@ export const collectionRouter = {
     .errors({
       NOT_FOUND: { message: "Collection not found" },
       BAD_REQUEST: { message: "Collection has children" },
+      BAD_REQUEST_TARGET: { message: "Items cannot be moved to this collection", status: 400 },
+      CONFLICT: { message: "Collection still has items" },
     })
-    .handler(async ({ input, errors }) => {
-      const [existing] = await db.select().from(collections).where(eq(collections.id, input.id));
+    .handler(async ({ input: { id, moveTo }, errors }) => {
+      await db.transaction(async (tx) => {
+        // The row lock keeps new items from being attached while we move the existing ones.
+        const [existing] = await tx
+          .select()
+          .from(collections)
+          .where(eq(collections.id, id))
+          .for("update");
 
-      if (!existing) throw errors.NOT_FOUND();
+        if (!existing) throw errors.NOT_FOUND();
 
-      const [child] = await db
-        .select({ id: collections.id })
-        .from(collections)
-        .where(eq(collections.parentId, input.id))
-        .limit(1);
+        const [child] = await tx
+          .select({ id: collections.id })
+          .from(collections)
+          .where(eq(collections.parentId, id))
+          .limit(1);
 
-      if (child) throw errors.BAD_REQUEST();
+        if (child) throw errors.BAD_REQUEST();
 
-      await db.delete(collections).where(eq(collections.id, input.id));
+        if (moveTo) {
+          const [target] = await tx.select().from(collections).where(eq(collections.id, moveTo));
+          if (!target || target.id === id) throw errors.BAD_REQUEST_TARGET();
+
+          await moveCollectionItems(tx, id, target);
+        } else if (moveTo === undefined) {
+          const linked = await tx.$count(collectionItems, eq(collectionItems.collectionId, id));
+          if (linked > 0) throw errors.CONFLICT();
+        }
+
+        // Remaining item links are removed by the cascade.
+        await tx.delete(collections).where(eq(collections.id, id));
+      });
     }),
 };

@@ -65,3 +65,17 @@ export function listToTree<T extends Base>(list: T[]): TreeNode<T>[] {
 
   return roots;
 }
+
+type CollectionOption = { value: string; label: string; parentId: string | null };
+
+/** Replaces each label with its full path, e.g. "Home / Cooking". */
+export function withPathLabels<T extends CollectionOption>(options: T[]): T[] {
+  const byId = new Map(options.map((o) => [o.value, o]));
+
+  const pathLabel = (option: T): string => {
+    const parent = option.parentId ? byId.get(option.parentId) : undefined;
+    return parent ? `${pathLabel(parent)} / ${option.label}` : option.label;
+  };
+
+  return options.map((o) => ({ ...o, label: pathLabel(o) }));
+}

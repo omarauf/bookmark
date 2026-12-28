@@ -1,4 +1,4 @@
-import type { Collection } from "@workspace/contracts/collection";
+import type { CollectionWithCount } from "@workspace/contracts/collection";
 import { Badge } from "@/components/ui/badge";
 import {
   Table,
@@ -11,7 +11,7 @@ import {
 import { DeleteCollectionDialog } from "./dialogs/delete";
 import { UpdateCollectionDialog } from "./dialogs/update";
 
-export function CollectionTable({ collections }: { collections: Collection[] }) {
+export function CollectionTable({ collections }: { collections: CollectionWithCount[] }) {
   return (
     <div className="overflow-hidden rounded-lg border border-border">
       <Table>

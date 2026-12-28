@@ -3,6 +3,7 @@ import { count, eq } from "drizzle-orm";
 import { db } from "@/core/db";
 import { protectedProcedure } from "@/lib/orpc";
 import { itemTags, tags } from "./schema";
+import { moveTagItems } from "./service";
 
 export const tagRouter = {
   list: protectedProcedure.output(TagSchemas.list.response).handler(async () => {
@@ -63,20 +64,28 @@ export const tagRouter = {
     .output(TagSchemas.delete.response)
     .errors({
       NOT_FOUND: { message: "Tag not found" },
-      CONFLICT: { message: "Cannot delete tag with associated items" },
+      BAD_REQUEST: { message: "Items cannot be moved to this tag" },
+      CONFLICT: { message: "Tag still has items" },
     })
-    .handler(async ({ input: { id }, errors }) => {
-      const [existing] = await db.select().from(tags).where(eq(tags.id, id)).limit(1);
+    .handler(async ({ input: { id, moveTo }, errors }) => {
+      await db.transaction(async (tx) => {
+        // The row lock keeps new items from being attached while we move the existing ones.
+        const [existing] = await tx.select().from(tags).where(eq(tags.id, id)).for("update");
 
-      if (existing === undefined) throw errors.NOT_FOUND();
+        if (!existing) throw errors.NOT_FOUND();
 
-      const [linked] = await db
-        .select({ count: count() })
-        .from(itemTags)
-        .where(eq(itemTags.tagId, id));
+        if (moveTo) {
+          const [target] = await tx.select().from(tags).where(eq(tags.id, moveTo));
+          if (!target || target.id === id) throw errors.BAD_REQUEST();
 
-      if (linked.count > 0) throw errors.CONFLICT();
+          await moveTagItems(tx, id, moveTo);
+        } else if (moveTo === undefined) {
+          const linked = await tx.$count(itemTags, eq(itemTags.tagId, id));
+          if (linked > 0) throw errors.CONFLICT();
+        }
 
-      await db.delete(tags).where(eq(tags.id, id));
+        // Remaining item links are removed by the cascade.
+        await tx.delete(tags).where(eq(tags.id, id));
+      });
     }),
 };

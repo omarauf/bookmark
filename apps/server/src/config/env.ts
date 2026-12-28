@@ -23,6 +23,7 @@ const envSchema = z.object({
   TMDB_API_KEY: z.string().min(1, "TMDB_API_KEY is required"),
   MAL_CLIENT_ID: z.string().min(1, "MAL_CLIENT_ID is required"),
   YOUTUBE_API_KEY: z.string().min(1, "YOUTUBE_API_KEY is required"),
+  OPENAI_API_KEY: z.string().optional(),
 });
 
 export const env = envSchema.parse(process.env);

@@ -96,6 +96,17 @@ async function readText(key: string): Promise<string | undefined> {
   }
 }
 
+async function readBuffer(key: string): Promise<Buffer | undefined> {
+  const body = await get(key);
+  if (!body) return undefined;
+
+  try {
+    return Buffer.from(await body.transformToByteArray());
+  } catch {
+    return undefined;
+  }
+}
+
 async function exists(key: string): Promise<boolean> {
   try {
     const command = new HeadObjectCommand({
@@ -159,6 +170,7 @@ export const s3Client = {
   upload,
   get,
   readText,
+  readBuffer,
   exists,
   stream,
 };

@@ -117,5 +117,5 @@ export type DataTableColumnConfigsQuery<TColumnConfigs extends DataTableColumnCo
 
 export interface DataTableRowAction<TData extends RowData> {
   row: Row<DataTableFeatures, TData>;
-  variant: "update" | "delete";
+  variant: "update" | "delete" | "process";
 }

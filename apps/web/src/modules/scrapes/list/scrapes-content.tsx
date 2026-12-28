@@ -9,6 +9,7 @@ import { useDataTable } from "@/hooks/use-data-table";
 import type { DataTableRowAction } from "@/lib/data-table-types";
 import { useGetScrapeTableColumns } from "@/modules/scrapes/column";
 import { DeleteScrapesDialog } from "@/modules/scrapes/delete";
+import { ProcessScrapeDialog } from "@/modules/scrapes/process";
 import { UploadButton } from "../upload";
 import { useScrapes } from "./use-scrapes";
 
@@ -58,6 +59,11 @@ function ScrapesTable({ data }: { data: NonNullable<ReturnType<typeof useScrapes
           <UploadButton />
         </DataTableToolbar>
       </DataTable>
+
+      <ProcessScrapeDialog
+        scrape={rowAction?.variant === "process" ? rowAction.row.original : undefined}
+        onClose={() => setRowAction(undefined)}
+      />
 
       <DeleteScrapesDialog
         open={rowAction?.variant === "delete"}

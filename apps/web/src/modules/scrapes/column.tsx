@@ -1,12 +1,10 @@
-import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import type { Column, ColumnDef } from "@tanstack/react-table";
 import { PlatformValues } from "@workspace/contracts/platform";
 import type { Scrape } from "@workspace/contracts/scrape";
 import { Ellipsis, Text } from "lucide-react";
 import type * as React from "react";
-import { useCallback, useMemo } from "react";
-import { toast } from "sonner";
+import { useMemo } from "react";
 import { DataTableColumnHeader } from "@/components/data-table/data-table-column-header";
 import { Button } from "@/components/ui/button";
 import {
@@ -18,7 +16,6 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { Label } from "@/components/ui/label-2";
-import { orpc } from "@/integrations/orpc";
 import type { DataTableFeatures } from "@/lib/data-table-features";
 import type { DataTableRowAction } from "@/lib/data-table-types";
 import { fNumber, fSize } from "@/utils/format-number";
@@ -31,31 +28,6 @@ type Props = {
 export function useGetScrapeTableColumns({
   setRowAction,
 }: Props): ColumnDef<DataTableFeatures, Scrape>[] {
-  const queryClient = useQueryClient();
-
-  const runScrapeMutation = useMutation(
-    orpc.scrape.process.mutationOptions({
-      onSuccess: () => {
-        queryClient.invalidateQueries({ queryKey: orpc.scrape.list.key() });
-      },
-      onError: (error) => {
-        toast.error(error.message);
-      },
-    }),
-  );
-
-  const scrapeFileHandler = useCallback(
-    async (id: string) => {
-      const result = runScrapeMutation.mutateAsync({ id });
-      toast.promise(result, {
-        loading: "Processing...",
-        success: ({ jobId }) => `Scrape started (Job ID: ${jobId})`,
-        error: "Error processing scrape",
-      });
-    },
-    [runScrapeMutation],
-  );
-
   const columns = useMemo<ColumnDef<DataTableFeatures, Scrape>[]>(
     () => [
       {
@@ -166,7 +138,7 @@ export function useGetScrapeTableColumns({
                 }
               />
               <DropdownMenuContent align="end" className="w-40">
-                <DropdownMenuItem onClick={() => scrapeFileHandler(row.original.id)}>
+                <DropdownMenuItem onClick={() => setRowAction({ row, variant: "process" })}>
                   Process
                 </DropdownMenuItem>
                 <DropdownMenuSeparator />
@@ -181,7 +153,7 @@ export function useGetScrapeTableColumns({
         size: 40,
       },
     ],
-    [scrapeFileHandler, setRowAction],
+    [setRowAction],
   );
 
   return columns;

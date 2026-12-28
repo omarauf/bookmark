@@ -1,13 +1,11 @@
 import type { AiTagSuggestion } from "@workspace/contracts/ai-tagger";
 import { and, eq, inArray, lt, sql } from "drizzle-orm";
-import { db } from "@/core/db";
+import { db, type Tx } from "@/core/db";
 import { collectionItems, collections } from "@/modules/collection/schema";
 import { filterForDeepestPaths, getSlugPath } from "@/modules/collection/utils";
 import { itemTags, tags } from "@/modules/tag/schema";
 import { LIMITS } from "./prompt";
 import { aiTagResults, aiTagRuns } from "./schema";
-
-type Tx = Parameters<Parameters<typeof db.transaction>[0]>[0];
 
 const PALETTE = [
   "#ef4444",

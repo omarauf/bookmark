@@ -13,6 +13,7 @@ import { DateRangeField } from "./fields/date-range";
 import { FileUploadField } from "./fields/file";
 import { FileImageUploadField } from "./fields/file-image";
 import { InputField } from "./fields/input";
+import { ListPickerField } from "./fields/list-picker";
 import { MultiSelectField } from "./fields/multi-select";
 import { NumberField } from "./fields/number";
 import { PasswordField } from "./fields/password";
@@ -37,6 +38,7 @@ export const { useAppForm, withForm, withFieldGroup } = createFormHook({
     Password: PasswordField,
     Select: SelectField,
     MultiSelect: MultiSelectField,
+    ListPicker: ListPickerField,
     Checkbox: CheckboxField,
     CheckboxGroup: CheckboxGroupField,
     Radio: RadioField,

@@ -1,6 +1,6 @@
-import { and, arrayContained, eq, sql } from "drizzle-orm";
-import { db } from "@/core/db";
-import { collections } from "./schema";
+import { and, arrayContained, arrayContains, eq, inArray, ne, notInArray, sql } from "drizzle-orm";
+import { db, type Tx } from "@/core/db";
+import { collectionItems, collections } from "./schema";
 
 /**
  * Checks whether a given path is inside another path's subtree
@@ -71,6 +71,59 @@ export async function isDescendantPath(
     .limit(1);
 
   return isInSubtree.length > 0;
+}
+
+/**
+ * Moves every item of a childless collection to another one, keeping only each
+ * item's deepest memberships: items already in the target's subtree are skipped,
+ * and memberships in the target's ancestors are dropped.
+ */
+export async function moveCollectionItems(
+  tx: Tx,
+  fromId: string,
+  target: { id: string; path: string },
+) {
+  const sourceItems = tx
+    .select({ itemId: collectionItems.itemId })
+    .from(collectionItems)
+    .where(eq(collectionItems.collectionId, fromId));
+
+  // The source can itself be inside the target, so it doesn't count as "already there".
+  const alreadyInTarget = tx
+    .select({ itemId: collectionItems.itemId })
+    .from(collectionItems)
+    .innerJoin(collections, eq(collections.id, collectionItems.collectionId))
+    .where(and(arrayContained(collections.path, target.path), ne(collections.id, fromId)));
+
+  const targetAncestors = tx
+    .select({ id: collections.id })
+    .from(collections)
+    .where(and(arrayContains(collections.path, target.path), ne(collections.id, target.id)));
+
+  await tx.insert(collectionItems).select(
+    tx
+      .select({
+        collectionId: sql<string>`${target.id}::uuid`.as("collection_id"),
+        itemId: collectionItems.itemId,
+        createdAt: collectionItems.createdAt,
+      })
+      .from(collectionItems)
+      .where(
+        and(
+          eq(collectionItems.collectionId, fromId),
+          notInArray(collectionItems.itemId, alreadyInTarget),
+        ),
+      ),
+  );
+
+  await tx
+    .delete(collectionItems)
+    .where(
+      and(
+        inArray(collectionItems.itemId, sourceItems),
+        inArray(collectionItems.collectionId, targetAncestors),
+      ),
+    );
 }
 
 export function normalizePath(path: string) {

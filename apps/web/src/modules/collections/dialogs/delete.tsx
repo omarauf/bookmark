@@ -1,54 +1,91 @@
-import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import type { CollectionWithCount } from "@workspace/contracts/collection";
 import { Trash2 } from "lucide-react";
-import type React from "react";
 import { useState } from "react";
 import { toast } from "sonner";
+import { z } from "zod";
+import { useAppForm } from "@/components/form";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
   DialogClose,
   DialogContent,
-  DialogDescription,
   DialogFooter,
   DialogHeader,
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog";
 import { orpc } from "@/integrations/orpc";
+import { withPathLabels } from "../utils";
 
-type Collection = {
-  id: string;
-  label: string;
-};
+const DeleteCollectionFormSchema = z
+  .object({
+    mode: z.enum(["move", "detach"]),
+    moveTo: z.string().optional(),
+  })
+  .refine((v) => v.mode === "detach" || v.moveTo, {
+    path: ["moveTo"],
+    message: "Select a collection",
+  });
+
+type DeleteCollectionForm = z.infer<typeof DeleteCollectionFormSchema>;
 
 type Props = {
-  collection: Collection;
+  collection: CollectionWithCount;
 };
 
+/** Deletes a childless collection, optionally moving its items to another collection first. */
 export function DeleteCollectionDialog({ collection }: Props) {
   const [open, setOpen] = useState(false);
   const queryClient = useQueryClient();
+  const optionsQuery = useQuery(orpc.collection.options.queryOptions({ enabled: open }));
+  const hasItems = collection.count > 0;
+  const hasChildren = optionsQuery.data?.some((o) => o.parentId === collection.id) ?? false;
 
-  const { mutate, isPending } = useMutation(
+  const deleteMutation = useMutation(
     orpc.collection.delete.mutationOptions({
       onSuccess() {
-        queryClient.invalidateQueries({ queryKey: orpc.collection.all.key() });
         toast.success("Collection deleted successfully");
         setOpen(false);
       },
       onError(error) {
         toast.error(error.message);
       },
+      // Collections are embedded in every kind of item list, so refresh them all.
+      onSettled: () => queryClient.invalidateQueries(),
     }),
   );
 
-  const onSubmitHandler = (e: React.FormEvent) => {
-    e.preventDefault();
-    mutate({ id: collection.id });
+  const form = useAppForm({
+    defaultValues: { mode: hasItems ? "move" : "detach" } as DeleteCollectionForm,
+    validators: { onChange: DeleteCollectionFormSchema },
+    onSubmit: ({ value }) => {
+      const destination = value.mode === "move" ? value.moveTo : null;
+      // Without `moveTo` the server refuses if items were attached in the meantime.
+      deleteMutation.mutate({ id: collection.id, moveTo: hasItems ? destination : undefined });
+    },
+  });
+
+  const onOpenChange = (next: boolean) => {
+    if (next) form.reset();
+    setOpen(next);
   };
 
+  const options =
+    optionsQuery.data &&
+    withPathLabels(optionsQuery.data)
+      .filter((o) => o.value !== collection.id)
+      .map((o) => ({
+        value: o.value,
+        label: o.label,
+        icon: (
+          <span className="size-2.5 shrink-0 rounded-full" style={{ backgroundColor: o.color }} />
+        ),
+        count: o.count,
+      }));
+
   return (
-    <Dialog open={open} onOpenChange={setOpen}>
+    <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogTrigger
         render={
           <Button variant="ghost" size="icon">
@@ -56,36 +93,75 @@ export function DeleteCollectionDialog({ collection }: Props) {
           </Button>
         }
       />
-      <DialogContent className="sm:max-w-125">
-        <form onSubmit={onSubmitHandler}>
+      <DialogContent className="sm:max-w-md">
+        <form
+          className="grid gap-4"
+          onSubmit={(e) => {
+            e.preventDefault();
+            form.handleSubmit();
+          }}
+        >
           <DialogHeader>
-            <DialogTitle>Delete Collection</DialogTitle>
-            <DialogDescription>
-              Are you sure you want to delete this collection? This action cannot be undone.
-            </DialogDescription>
+            <DialogTitle>Delete {collection.label}</DialogTitle>
           </DialogHeader>
 
-          <div className="py-4">
-            <div className="rounded-lg border border-border bg-muted/50 p-4">
-              <p className="font-medium text-sm">{collection.label}</p>
-            </div>
-            <p className="mt-4 text-muted-foreground text-sm">
-              Note: You cannot delete a collection that has child collections. Please delete or move
-              the children first.
-            </p>
-          </div>
+          {hasChildren && <p className="text-sm">Move or delete its child collections first.</p>}
 
-          <DialogFooter className="mt-4">
+          {hasItems && !hasChildren && (
+            <>
+              <form.AppField name="mode">
+                {(field) => (
+                  <field.Radio
+                    label={`${collection.count} ${collection.count === 1 ? "item" : "items"}`}
+                    options={[
+                      { value: "move", label: "Move to another collection" },
+                      { value: "detach", label: "Only remove from the collection" },
+                    ]}
+                  />
+                )}
+              </form.AppField>
+              <form.Subscribe selector={(state) => state.values.mode === "move"}>
+                {(isMove) =>
+                  isMove && (
+                    <form.AppField name="moveTo">
+                      {(field) => (
+                        <field.ListPicker
+                          mode="single"
+                          options={options}
+                          placeholder="Select a collection"
+                          searchable
+                        />
+                      )}
+                    </form.AppField>
+                  )
+                }
+              </form.Subscribe>
+            </>
+          )}
+
+          <DialogFooter>
             <DialogClose
               render={
-                <Button variant="outline" disabled={isPending}>
+                <Button variant="outline" disabled={deleteMutation.isPending}>
                   Cancel
                 </Button>
               }
             />
-            <Button type="submit" variant="destructive" disabled={isPending}>
-              {isPending ? "Deleting..." : "Delete"}
-            </Button>
+            <form.Subscribe selector={(state) => [state.canSubmit, state.values.mode] as const}>
+              {([canSubmit, mode]) => (
+                <Button
+                  type="submit"
+                  variant="destructive"
+                  disabled={!canSubmit || hasChildren || deleteMutation.isPending}
+                >
+                  {deleteMutation.isPending
+                    ? "Deleting..."
+                    : mode === "move" && !hasChildren
+                      ? "Move and delete"
+                      : "Delete"}
+                </Button>
+              )}
+            </form.Subscribe>
           </DialogFooter>
         </form>
       </DialogContent>

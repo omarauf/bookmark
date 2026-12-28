@@ -5,7 +5,7 @@ import { CollectionSchema } from "./entity";
 export const CollectionSchemas = {
   all: {
     request: z.object({ search: z.string().optional() }).optional(),
-    response: CollectionSchema.array(),
+    response: CollectionSchema.extend({ count: z.number() }).array(),
   },
 
   options: {
@@ -15,6 +15,7 @@ export const CollectionSchemas = {
         label: z.string(),
         color: ColorSchema,
         parentId: z.string().nullable(),
+        count: z.number(),
       })
       .array(),
   },
@@ -69,7 +70,11 @@ export const CollectionSchemas = {
   },
 
   delete: {
-    request: z.object({ id: z.uuid() }),
+    /**
+     * Where the items go: an id moves them there, `null` only detaches them.
+     * When omitted, the delete is refused if any items are attached.
+     */
+    request: z.object({ id: z.uuid(), moveTo: z.uuid().nullable().optional() }),
     response: z.void(),
   },
 };
@@ -79,7 +84,7 @@ export type CollectionWithCount = Collection & { count: number };
 export type CreateCollection = z.infer<typeof CollectionSchemas.create.request>;
 export type UpdateCollection = z.infer<typeof CollectionSchemas.update.request>;
 
-export type CollectionTree = Collection & {
+export type CollectionTree = CollectionWithCount & {
   children: CollectionTree[];
 };
 

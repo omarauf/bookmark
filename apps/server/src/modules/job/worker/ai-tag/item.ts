@@ -3,12 +3,13 @@ import { createOpenaiChat } from "@tanstack/ai-openai";
 import { AiTagSuggestionSchema } from "@workspace/contracts/ai-tagger";
 import type { Job } from "@workspace/contracts/job";
 import { JobPayloadSchemas } from "@workspace/contracts/job";
-import { eq } from "drizzle-orm";
+import { eq, sql } from "drizzle-orm";
 import z from "zod";
 import { env } from "@/config/env";
 import { db } from "@/core/db";
 import { applySuggestion } from "@/modules/ai-tagger/apply";
 import { collectItemImages } from "@/modules/ai-tagger/media";
+import { estimateCost } from "@/modules/ai-tagger/pricing";
 import { buildItemPrompt, buildSystemPrompt } from "@/modules/ai-tagger/prompt";
 import { aiTagResults } from "@/modules/ai-tagger/schema";
 import { collections } from "@/modules/collection/schema";
@@ -82,6 +83,22 @@ export async function processAiTagItem(job: Job) {
       threadId: result.id,
       // Tagging is classification, not puzzle solving: keep reasoning cheap.
       reasoning: "low",
+      middleware: [
+        {
+          name: "record-usage",
+          // Saved per call, so failed attempts that were still billed count too.
+          onUsage: async (_ctx, usage) => {
+            await db
+              .update(aiTagResults)
+              .set({
+                inputTokens: sql`${aiTagResults.inputTokens} + ${usage.promptTokens}`,
+                outputTokens: sql`${aiTagResults.outputTokens} + ${usage.completionTokens}`,
+                cost: sql`${aiTagResults.cost} + ${estimateCost(model, usage)}`,
+              })
+              .where(eq(aiTagResults.id, result.id));
+          },
+        },
+      ],
     });
 
     await applySuggestion({

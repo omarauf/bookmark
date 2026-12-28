@@ -49,6 +49,11 @@ export const aiTagResults = pgTable(
     suggestion: jsonb().$type<AiTagSuggestion>(),
     confidence: doublePrecision(),
 
+    // Summed over every model call for this item, retries included. Cost is estimated USD.
+    inputTokens: integer().notNull().default(0),
+    outputTokens: integer().notNull().default(0),
+    cost: doublePrecision().notNull().default(0),
+
     error: text(),
 
     createdAt: timestamp({ withTimezone: true }).notNull().defaultNow(),

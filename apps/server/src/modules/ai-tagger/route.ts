@@ -1,5 +1,6 @@
 import { AiTaggerSchemas, type AiTagResultStatusValues } from "@workspace/contracts/ai-tagger";
 import { and, count, desc, eq, getTableColumns, inArray, sql } from "drizzle-orm";
+import type { AnyPgColumn } from "drizzle-orm/pg-core";
 import { db } from "@/core/db";
 import { withPagination } from "@/core/db/helper/pagination";
 import { protectedProcedure } from "@/lib/orpc";
@@ -75,7 +76,10 @@ export const aiTaggerRouter = {
       const countStatus = (status: (typeof AiTagResultStatusValues)[number]) =>
         sql<number>`count(*) filter (where ${aiTagResults.status} = ${status})`.mapWith(Number);
 
-      // One row per run with its result counts; the left join keeps runs that have no results.
+      const sumOf = (column: AnyPgColumn) =>
+        sql<number>`coalesce(sum(${column}), 0)`.mapWith(Number);
+
+      // One row per run with its result counts and usage; the left join keeps runs that have no results.
       const dataQuery = db
         .select({
           ...getTableColumns(aiTagRuns),
@@ -83,6 +87,9 @@ export const aiTaggerRouter = {
           pending: countStatus("pending"),
           applied: countStatus("applied"),
           failed: countStatus("failed"),
+          inputTokens: sumOf(aiTagResults.inputTokens),
+          outputTokens: sumOf(aiTagResults.outputTokens),
+          cost: sumOf(aiTagResults.cost),
         })
         .from(aiTagRuns)
         .leftJoin(aiTagResults, eq(aiTagResults.runId, aiTagRuns.id))

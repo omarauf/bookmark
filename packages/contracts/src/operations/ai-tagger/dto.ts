@@ -8,6 +8,7 @@ export const AiTagModelEnum = z.enum([
   "gpt-5.6-terra",
   "gpt-5.6-luna",
 ]);
+export type AiTagModel = z.infer<typeof AiTagModelEnum>;
 
 /** Which items a run picks, and in what order. */
 export const AiTagFilterSchema = z.object({
@@ -71,6 +72,10 @@ export const AiTagRunSchema = z.object({
   failed: z.number(),
   newTags: z.number(),
   newCollections: z.number(),
+  inputTokens: z.number(),
+  outputTokens: z.number(),
+  /** Estimated USD, from list prices at the time of each call. */
+  cost: z.number(),
   createdAt: z.date(),
 });
 export type AiTagRun = z.infer<typeof AiTagRunSchema>;

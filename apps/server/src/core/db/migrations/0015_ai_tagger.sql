@@ -5,6 +5,9 @@ CREATE TABLE "ai_tag_results" (
 	"status" text DEFAULT 'pending' NOT NULL,
 	"suggestion" jsonb,
 	"confidence" double precision,
+	"input_tokens" integer DEFAULT 0 NOT NULL,
+	"output_tokens" integer DEFAULT 0 NOT NULL,
+	"cost" double precision DEFAULT 0 NOT NULL,
 	"error" text,
 	"created_at" timestamp with time zone DEFAULT now() NOT NULL,
 	"applied_at" timestamp with time zone

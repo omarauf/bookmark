@@ -16,6 +16,8 @@ import { getError } from "@/utils/error";
 
 const PER_PAGE = 10;
 
+const tokenFormat = new Intl.NumberFormat("en", { notation: "compact", maximumFractionDigits: 1 });
+
 const isRunning = (run: AiTagRun) => run.pending > 0;
 
 const describeFilter = (run: AiTagRun) =>
@@ -69,6 +71,8 @@ export function RunsTable() {
               <TableHead className="w-40">Progress</TableHead>
               <TableHead>Tags +</TableHead>
               <TableHead>Coll +</TableHead>
+              <TableHead>Tokens in / out</TableHead>
+              <TableHead>Est. cost</TableHead>
               <TableHead />
             </TableRow>
           </TableHeader>
@@ -76,6 +80,8 @@ export function RunsTable() {
             {runs.map((run) => {
               const done = run.applied + run.failed;
               const cancelled = run.total - done - run.pending;
+              // Runs from before usage tracking have no tokens recorded.
+              const hasUsage = run.inputTokens > 0;
               const percent = run.total ? Math.round((done / run.total) * 100) : 0;
 
               return (
@@ -99,6 +105,14 @@ export function RunsTable() {
                     <TableCell className="text-green-400 tabular-nums">{run.newTags}</TableCell>
                     <TableCell className="text-green-400 tabular-nums">
                       {run.newCollections}
+                    </TableCell>
+                    <TableCell className="tabular-nums">
+                      {hasUsage
+                        ? `${tokenFormat.format(run.inputTokens)} / ${tokenFormat.format(run.outputTokens)}`
+                        : "-"}
+                    </TableCell>
+                    <TableCell className="tabular-nums">
+                      {hasUsage ? `$${run.cost.toFixed(run.cost < 1 ? 4 : 2)}` : "-"}
                     </TableCell>
                     <TableCell className="text-right">
                       {isRunning(run) && (

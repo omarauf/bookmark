@@ -181,7 +181,7 @@ export function AiTaggerPage() {
       </aside>
 
       <ScrollArea className="min-h-0 min-w-0 flex-1">
-        <div className="flex flex-col gap-6 p-4">
+        <div className="flex flex-col gap-6">
           <RunsTable />
         </div>
       </ScrollArea>

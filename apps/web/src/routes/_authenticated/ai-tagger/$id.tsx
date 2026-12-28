@@ -1,9 +1,9 @@
-import { createFileRoute } from '@tanstack/react-router'
+import { createFileRoute } from "@tanstack/react-router";
 
-export const Route = createFileRoute('/_authenticated/ai-tagger/$id')({
+export const Route = createFileRoute("/_authenticated/ai-tagger/$id")({
   component: RouteComponent,
-})
+});
 
 function RouteComponent() {
-  return <div>Hello "/_authenticated/ai-tagger/$id"!</div>
+  return <div>Hello "/_authenticated/ai-tagger/$id"!</div>;
 }

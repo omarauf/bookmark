@@ -172,7 +172,7 @@ function DataTableBulkSelectHeader<TData extends RowData>({
 function getHitboxClassName(debug?: boolean) {
   return cn(
     "select-none after:-inset-2",
-    debug && "after:border after:border-dashed after:border-red-500 after:bg-red-500/20",
+    debug && "after:border after:border-red-500 after:border-dashed after:bg-red-500/20",
   );
 }
 

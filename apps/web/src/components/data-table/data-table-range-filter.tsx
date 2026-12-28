@@ -111,7 +111,7 @@ export function DataTableRangeFilter<TData extends RowData>({
       />
       <span
         data-slot="data-table-range-filter-separator"
-        className="shrink-0 text-sm text-muted-foreground"
+        className="shrink-0 text-muted-foreground text-sm"
       >
         to
       </span>

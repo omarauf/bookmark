@@ -15,6 +15,7 @@
     "./scrape": "./src/operations/scrape/index.ts",
     "./file-manager": "./src/operations/file-manager/index.ts",
     "./job": "./src/operations/job/index.ts",
+    "./ai-tagger": "./src/operations/ai-tagger/index.ts",
 
     "./instagram": "./src/platforms/instagram/index.ts",
     "./twitter": "./src/platforms/twitter/index.ts",

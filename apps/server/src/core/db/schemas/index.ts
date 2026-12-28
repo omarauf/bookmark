@@ -1,4 +1,5 @@
 export * from "@/core/auth/schema";
+export * from "@/modules/ai-tagger/schema";
 export * from "@/modules/collection/schema";
 export * from "@/modules/item/schema";
 export * from "@/modules/job/schema";

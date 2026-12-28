@@ -3,12 +3,14 @@ import { env } from "@/config/env";
 /**
  * Convert date string + timezone to a UTC Date object
  * Ignores the local environment timezone
- * @param {string} dateStr - date in YYYY-MM-DD format
+ * @param {string} date - date in ISO format
  * @param {string|number|undefined} tz - timezone offset like "+3", "-5", "+03:00", "-05:30"
  * @returns {Date} UTC Date object
  */
-export function parseDateWithFlexibleTZ(dateStr: string, tz?: string | number): Date {
+export function parseDateWithFlexibleTZ(date: Date, tz?: string | number): Date {
   const timezone = tz ?? env.CLIENT_TIMEZONE;
+
+  const dateStr = date.toISOString().split("T")[0];
 
   // Validate date string YYYY-MM-DD
   if (!/^\d{4}-\d{2}-\d{2}$/.test(dateStr)) {

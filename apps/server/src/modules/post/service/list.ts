@@ -196,11 +196,11 @@ function buildItemFilter(filter: PostFilter) {
   }
 
   if (from) {
-    whereClauses.push(gte(items.publishedAt, parseDateWithFlexibleTZ(from)));
+    whereClauses.push(gte(items.publishedAt, parseDateWithFlexibleTZ(new Date(from))));
   }
 
   if (to) {
-    const toDate = parseDateWithFlexibleTZ(to);
+    const toDate = parseDateWithFlexibleTZ(new Date(to));
     // Add 1 day to include the entire 'to' date
     toDate.setUTCDate(toDate.getUTCDate() + 1);
     whereClauses.push(lte(items.publishedAt, toDate));

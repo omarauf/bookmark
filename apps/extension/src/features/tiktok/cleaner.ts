@@ -1,17 +1,19 @@
+import type { TabScriptResult } from "@/lib/tab-script";
+
 type Props = {
-  posts?: number;
+  posts: number;
 };
 
-export function tiktokCleaner({ posts }: Props) {
+/** Injected into the page: un-saves posts one after another. */
+export async function tiktokCleaner({ posts }: Props): Promise<TabScriptResult<null>> {
   console.log("[bookmark]", "Tiktok Post Cleaner initializing... v4");
 
   function openAllPostsPage() {
     const favoritesLink = Array.from(document.querySelectorAll("span")).find(
       (el) => el.textContent?.trim() === "Favorites",
     );
-    if (!favoritesLink) return;
-
-    favoritesLink.click();
+    favoritesLink?.click();
+    return favoritesLink !== undefined;
   }
 
   function openFirstPost() {
@@ -33,12 +35,13 @@ export function tiktokCleaner({ posts }: Props) {
       /ButtonActionItem/.test(button.className),
     );
 
-    const unsavedButton = matchingButtons[matchingButtons.length - 1] as HTMLButtonElement | null;
-    if (unsavedButton === null) {
+    const unsavedButton = matchingButtons[matchingButtons.length - 1];
+    if (!unsavedButton) {
       console.log("[bookmark]", "No more posts to remove.");
-      return;
+      return false;
     }
     unsavedButton.click();
+    return true;
   }
 
   function nextPost() {
@@ -48,18 +51,20 @@ export function tiktokCleaner({ posts }: Props) {
     nextVideoButton?.click();
   }
 
-  async function unsave() {
-    openAllPostsPage();
-    await delay(5000);
-    openFirstPost();
+  await delay(5000);
+  if (!openAllPostsPage()) return { error: "Favorites tab not found, are you logged in?" };
+  await delay(5000);
+  openFirstPost();
 
-    for (let i = 0; i < (posts || 10000); i++) {
-      remove();
-      nextPost();
-      console.log("[bookmark]", `Post ${i + 1} un-saved.`);
-      await delay(750);
+  for (let i = 0; i < posts; i++) {
+    if (!remove()) {
+      if (i === 0) return { error: "Un-save button not found" };
+      break;
     }
+    nextPost();
+    console.log("[bookmark]", `Post ${i + 1} un-saved.`);
+    await delay(750);
   }
 
-  setTimeout(unsave, 5000);
+  return { data: null };
 }

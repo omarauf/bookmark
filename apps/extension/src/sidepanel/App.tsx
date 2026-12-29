@@ -1,25 +1,18 @@
-import crxLogo from "@/assets/crx.svg";
-import reactLogo from "@/assets/react.svg";
-import viteLogo from "@/assets/vite.svg";
-import HelloWorld from "@/components/HelloWorld";
-import { Button } from "@/components/ui/button";
+import { Bookmark } from "@/features/bookmark/app";
+import { Instagram } from "@/features/instagram/app";
+import { Tiktok } from "@/features/tiktok/app";
+import { Twitter } from "@/features/twitter/app";
 
 export default function App() {
   return (
-    <div>
-      <a href="https://vite.dev" target="_blank" rel="noreferrer">
-        <img src={viteLogo} className="logo" alt="Vite logo" />
-      </a>
-      <a href="https://reactjs.org/" target="_blank" rel="noreferrer">
-        <img src={reactLogo} className="logo react" alt="React logo" />
-      </a>
-      <a href="https://crxjs.dev/vite-plugin" target="_blank" rel="noreferrer">
-        <img src={crxLogo} className="logo crx" alt="crx logo" />
-      </a>
+    <div className="min-h-screen bg-neutral-900 text-white">
+      <Instagram />
 
-      <Button variant="destructive">Click me</Button>
+      <Twitter />
 
-      <HelloWorld msg="Vite + React + CRXJS" />
+      <Tiktok />
+
+      <Bookmark />
     </div>
   );
 }

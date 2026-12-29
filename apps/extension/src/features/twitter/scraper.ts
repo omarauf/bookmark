@@ -1,3 +1,5 @@
+import type { TabScriptResult } from "@/lib/tab-script";
+
 declare global {
   interface Window {
     savedPosts: unknown[];
@@ -5,13 +7,11 @@ declare global {
 }
 
 type Props = {
-  pages?: number;
-  download?: boolean;
-  send?: boolean;
-  filename: string;
+  pages: number;
 };
 
-export function twitterScraper({ pages, download, send, filename }: Props) {
+/** Injected into the page: scrolls the bookmarks and collects the API responses it triggers. */
+export async function twitterScraper({ pages }: Props): Promise<TabScriptResult<unknown[]>> {
   console.log("[bookmark]", "Twitter Scraper initializing... v4");
 
   const savedPosts: unknown[] = [];
@@ -49,9 +49,8 @@ export function twitterScraper({ pages, download, send, filename }: Props) {
 
   function openAllPostsPage() {
     const link = document.querySelector<HTMLAnchorElement>('a[href="/i/bookmarks"]');
-    if (!link) return;
-
-    link.click();
+    link?.click();
+    return link !== null;
   }
 
   function getLastPost() {
@@ -98,7 +97,7 @@ export function twitterScraper({ pages, download, send, filename }: Props) {
 
       lastScrollY = window.scrollY;
 
-      if (pages && savedPosts.length >= pages) {
+      if (savedPosts.length >= pages) {
         console.log(
           "[bookmark]",
           `Reached the specified number of pages: ${pages}, stopping scroll loop.`,
@@ -108,50 +107,14 @@ export function twitterScraper({ pages, download, send, filename }: Props) {
     }
   }
 
-  function downloadFile() {
-    const blob = new Blob([JSON.stringify(savedPosts, null, 2)], { type: "application/json" });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = filename;
-    document.body.appendChild(a);
-    a.click();
-    document.body.removeChild(a);
-    URL.revokeObjectURL(url);
-  }
+  await delay(5000);
+  init();
 
-  function sendFileToApi() {
-    const formData = new FormData();
-    const blob = new Blob([JSON.stringify(savedPosts, null, 2)], {
-      type: "application/json",
-    });
+  if (!openAllPostsPage()) return { error: "Bookmarks link not found, are you logged in?" };
+  await delay(5000);
 
-    formData.append("file", blob, filename);
+  await scrollLoop2();
 
-    fetch("http://localhost:3000/api/scrape", {
-      method: "POST",
-      body: formData,
-    })
-      .then((response) => response.json())
-      .then((data) => {
-        console.log("Success:", data);
-      })
-      .catch((error) => {
-        console.error("Error:", error);
-      });
-  }
-
-  async function scrape() {
-    init();
-
-    openAllPostsPage();
-    await delay(5000);
-
-    await scrollLoop2();
-
-    if (download) downloadFile();
-    if (send) sendFileToApi();
-  }
-
-  setTimeout(scrape, 5000);
+  if (savedPosts.length === 0) return { error: "No saved posts were captured" };
+  return { data: savedPosts };
 }

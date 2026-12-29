@@ -6,7 +6,6 @@ import { defineConfig } from "vite";
 import zip from "vite-plugin-zip-pack";
 import manifest from "./manifest.config.js";
 import { name, version } from "./package.json";
-import viteTouchGlobalCss from "./vite-plugin-touch-global-css";
 
 export default defineConfig({
   resolve: {
@@ -16,10 +15,6 @@ export default defineConfig({
   },
   plugins: [
     tailwindcss(),
-    viteTouchGlobalCss({
-      cssFilePath: path.resolve(__dirname, "src/content/views/App.css"),
-      watchFiles: ["/src/content"],
-    }),
     react(),
     crx({ manifest }),
     zip({ outDir: "release", outFileName: `crx-${name}-${version}.zip` }),

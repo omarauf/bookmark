@@ -1,116 +1,19 @@
-import { useId, useState } from "react";
-import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { Switch } from "@/components/ui/switch";
-import type { CommunicationMessage, CommunicationResponse } from "@/types/communication";
+import { PlatformScraper } from "@/components/platform-scraper";
+import { env } from "@/config/env";
+import { runInTab } from "@/lib/tab-script";
+import { tiktokCleaner } from "./cleaner";
+import { tiktokScraper } from "./scraper";
 
 export function Tiktok() {
-  const pagesId = useId();
-  const downloadId = useId();
-  const sendId = useId();
-
-  const [loading, setLoading] = useState(false);
-  const [config, setConfig] = useState({
-    pages: 1,
-    download: true,
-    send: true,
-  });
-
-  const handleScrape = async () => {
-    setLoading(true);
-    try {
-      await chrome.runtime.sendMessage<CommunicationMessage, CommunicationResponse>({
-        type: "scrape",
-        platform: "tiktok",
-        count: config.pages,
-        download: config.download,
-        send: config.send,
-      });
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  const handleCleaner = async () => {
-    setLoading(true);
-    try {
-      await chrome.runtime.sendMessage<CommunicationMessage, CommunicationResponse>({
-        type: "unsave",
-        platform: "tiktok",
-        count: config.pages,
-        download: config.download,
-        send: config.send,
-      });
-    } finally {
-      setLoading(false);
-    }
-  };
-
   return (
-    <Card className="gap-0 rounded-none border-neutral-700 bg-neutral-800">
-      <CardHeader>
-        <CardTitle className="flex items-center gap-2 text-lg text-white">
-          <div className="h-2 w-2 rounded-full bg-gray-500" />
-          Tiktok Scraper
-        </CardTitle>
-      </CardHeader>
-      <CardContent className="space-y-4">
-        <div className="flex items-center justify-between">
-          <Label htmlFor={downloadId} className="text-neutral-300 text-sm">
-            Download Content
-          </Label>
-          <Switch
-            id={downloadId}
-            checked={config.download}
-            onCheckedChange={(checked) => setConfig((prev) => ({ ...prev, download: checked }))}
-          />
-        </div>
-        <div className="flex items-center justify-between">
-          <Label htmlFor={sendId} className="text-neutral-300 text-sm">
-            Send to Server
-          </Label>
-          <Switch
-            id={sendId}
-            checked={config.send}
-            onCheckedChange={(checked) => setConfig((prev) => ({ ...prev, send: checked }))}
-          />
-        </div>
-        <div className="flex items-center justify-between">
-          <Label htmlFor={pagesId} className="text-neutral-300 text-sm">
-            Number of Pages
-          </Label>
-          <Input
-            id={pagesId}
-            type="number"
-            min="1"
-            max="50"
-            value={config.pages}
-            onChange={(e) =>
-              setConfig((prev) => ({ ...prev, pages: Math.max(1, Number(e.target.value)) }))
-            }
-            className="h-7 w-1/3 border-neutral-600 bg-neutral-700 text-white"
-            placeholder="Enter pages to scrape"
-          />
-        </div>
-        <div className="flex w-full gap-2">
-          <Button
-            onClick={handleScrape}
-            disabled={loading}
-            className="w-1/2 bg-gray-400 text-white hover:bg-gray-500"
-          >
-            {loading ? "Scraping..." : "Start Tiktok Scrape"}
-          </Button>
-          <Button
-            onClick={handleCleaner}
-            disabled={loading}
-            className="w-1/2 bg-blue-600 text-white hover:bg-blue-700"
-          >
-            {loading ? "Cleaning..." : "Start Tiktok Cleaner"}
-          </Button>
-        </div>
-      </CardContent>
-    </Card>
+    <PlatformScraper
+      platform="tiktok"
+      name="Tiktok"
+      url={`https://www.tiktok.com/@${env.VITE_TIKTOK_USERNAME}`}
+      dotClassName="bg-gray-500"
+      buttonClassName="bg-gray-400 hover:bg-gray-500"
+      scrape={(tabId, pages) => runInTab(tabId, tiktokScraper, { pages })}
+      clean={(tabId, posts) => runInTab(tabId, tiktokCleaner, { posts })}
+    />
   );
 }

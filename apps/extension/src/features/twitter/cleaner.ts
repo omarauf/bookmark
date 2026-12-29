@@ -1,15 +1,17 @@
+import type { TabScriptResult } from "@/lib/tab-script";
+
 type Props = {
-  posts?: number;
+  posts: number;
 };
 
-export function twitterCleaner({ posts }: Props) {
+/** Injected into the page: un-saves posts one after another. */
+export async function twitterCleaner({ posts }: Props): Promise<TabScriptResult<null>> {
   console.log("[bookmark]", "Twitter Post Cleaner initializing... v4");
 
   function openAllPostsPage() {
     const link = document.querySelector<HTMLAnchorElement>('a[href="/i/bookmarks"]');
-    if (!link) return;
-
-    link.click();
+    link?.click();
+    return link !== null;
   }
 
   function delay(ms: number) {
@@ -28,16 +30,15 @@ export function twitterCleaner({ posts }: Props) {
     unsavedButton.click();
   }
 
-  async function unsave() {
-    openAllPostsPage();
-    await delay(5000);
+  await delay(5000);
+  if (!openAllPostsPage()) return { error: "Bookmarks link not found, are you logged in?" };
+  await delay(5000);
 
-    for (let i = 0; i < (posts || 10000); i++) {
-      await remove();
-      console.log("[bookmark]", `Post ${i + 1} un-saved.`);
-      await delay(750);
-    }
+  for (let i = 0; i < posts; i++) {
+    await remove();
+    console.log("[bookmark]", `Post ${i + 1} un-saved.`);
+    await delay(750);
   }
 
-  setTimeout(unsave, 5000);
+  return { data: null };
 }

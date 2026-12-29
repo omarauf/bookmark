@@ -13,16 +13,9 @@ export default defineManifest({
       48: "public/logo.png",
     },
     default_title: "Bookmark Extension",
-    default_popup: "src/popup/index.html",
   },
   permissions: ["tabs", "scripting", "bookmarks", "sidePanel", "contentSettings"],
   host_permissions: ["<all_urls>"],
-  content_scripts: [
-    {
-      js: ["src/content/main.tsx"],
-      matches: ["https://*/*", "http://*/*"],
-    },
-  ],
   side_panel: {
     default_path: "src/sidepanel/index.html",
   },

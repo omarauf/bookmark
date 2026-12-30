@@ -1,4 +1,4 @@
-ALTER TABLE "jobs" DROP CONSTRAINT "jobs_group_id_job_groups_id_fk";
+ALTER TABLE "jobs" DROP CONSTRAINT IF EXISTS "jobs_group_id_job_groups_id_fk";
 --> statement-breakpoint
 ALTER TABLE "jobs" DROP CONSTRAINT "jobs_scrape_id_scrapes_id_fk";
 --> statement-breakpoint

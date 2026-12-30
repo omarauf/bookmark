@@ -21,7 +21,7 @@ export class InstagramHandler implements PlatformHandler {
     for (const post of jsonData) {
       for (const item of post.items ?? []) {
         const parsed = this._parse(item.media);
-        if (parsed) valid++;
+        if (parsed.items.length > 0) valid++;
         else invalid++;
       }
     }

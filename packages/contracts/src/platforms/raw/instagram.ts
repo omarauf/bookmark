@@ -104,7 +104,8 @@ export interface Media {
   is_comments_gif_composer_enabled: boolean;
   comment_inform_treatment: CommentInformTreatment;
   has_liked: boolean;
-  like_count: number;
+  /** Missing on ads. */
+  like_count?: number;
   video_subtitles_confidence?: number;
   video_subtitles_locale?: VideoSubtitlesLocale;
   video_sticker_locales: string[];
@@ -818,7 +819,8 @@ export enum IntegrityReviewDecision {
 
 export interface Location {
   name: string;
-  address: string;
+  /** Missing on `meta_places` locations. */
+  address?: string;
   city: string;
   has_viewer_saved: boolean;
   pk: string;

@@ -5,5 +5,5 @@ export const InstagramLocationSchema = z.object({
   lat: z.number(),
   lng: z.number(),
   city: z.string(),
-  address: z.string(),
+  address: z.string().optional(),
 });

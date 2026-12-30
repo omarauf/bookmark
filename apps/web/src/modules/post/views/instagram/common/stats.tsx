@@ -9,8 +9,7 @@ export function Statistics() {
 
   return (
     <div className="flex justify-between">
-      <IconNumber icon={Heart} number={post.likes} />
-
+      {post.likes !== undefined && <IconNumber icon={Heart} number={post.likes} />}
       {post.comments !== undefined && <IconNumber icon={MessageCircle} number={post.comments} />}
       {post.plays !== undefined && <IconNumber icon={Play} number={post.plays} />}
       {post.views !== undefined && <IconNumber icon={Eye} number={post.views} />}

@@ -10,7 +10,7 @@ export const InstagramMetadataPostSchema = z.object({
   code: z.string(),
   location: InstagramLocationSchema.optional(),
   music: InstagramMusicSchema.optional(),
-  likes: z.number(),
+  likes: z.number().optional(),
   comments: z.number().optional(),
   plays: z.number().optional(),
   views: z.number().optional(),

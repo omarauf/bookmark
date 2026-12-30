@@ -1,4 +1,10 @@
-This is an Expo/React Native mobile application. Prioritize mobile-first patterns, performance, and cross-platform compatibility.
+This is an Expo/React Native mobile application. Prioritize mobile-first patterns and performance.
+
+## Platform: iOS first
+
+- iOS is the only target. Design, build, and verify for iOS.
+- Android compatibility is nice to have, not a priority. Do not add Android-specific code, workarounds, or checks unless asked, and do not reject an iOS-only API because Android lacks it.
+- Where a command takes a platform flag, use `--ios`.
 
 ## Expo has changed — do not trust your training data
 

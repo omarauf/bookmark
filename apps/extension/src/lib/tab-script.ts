@@ -1,3 +1,10 @@
+declare global {
+  interface Window {
+    /** Progress text an injected script sets for the panel, see `watchStatus`. */
+    scriptStatus?: string;
+  }
+}
+
 /** What an injected function returns. Chrome drops exceptions thrown in the page, so errors are values. */
 export type TabScriptResult<T> = { data: T } | { error: string };
 
@@ -49,4 +56,30 @@ export async function runInTab<Args extends unknown[], T>(
   if (!result) throw new Error("The script crashed, check the tab's console");
   if ("error" in result) throw new Error(result.error);
   return result.data;
+}
+
+/**
+ * Reports `window.scriptStatus` from the tab every second.
+ * Polls because page scripts have no access to the extension messaging APIs.
+ * Returns a function that reads the final status and stops.
+ */
+export function watchStatus(tabId: number, onStatus: (status: string) => void) {
+  const read = async () => {
+    try {
+      const [injection] = await chrome.scripting.executeScript({
+        target: { tabId },
+        func: () => window.scriptStatus,
+        world: "MAIN",
+      });
+      if (injection?.result) onStatus(injection.result);
+    } catch {
+      // The tab was closed, runInTab reports it.
+    }
+  };
+
+  const interval = setInterval(read, 1000);
+  return () => {
+    clearInterval(interval);
+    return read();
+  };
 }

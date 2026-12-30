@@ -6,7 +6,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { saveScrape } from "@/lib/save-scrape";
-import { openTab } from "@/lib/tab-script";
+import { openTab, watchStatus } from "@/lib/tab-script";
 import { cn } from "@/lib/utils";
 
 type Props = {
@@ -35,6 +35,7 @@ export function PlatformScraper({
   const sendId = useId();
 
   const [running, setRunning] = useState<"scrape" | "clean">();
+  const [status, setStatus] = useState<string>();
   const [error, setError] = useState<string>();
   const [config, setConfig] = useState({
     pages: 1,
@@ -44,9 +45,16 @@ export function PlatformScraper({
 
   const run = async (action: "scrape" | "clean", task: (tabId: number) => Promise<unknown>) => {
     setRunning(action);
+    setStatus(undefined);
     setError(undefined);
     try {
-      await task(await openTab(url));
+      const tabId = await openTab(url);
+      const stopWatching = watchStatus(tabId, setStatus);
+      try {
+        await task(tabId);
+      } finally {
+        await stopWatching();
+      }
     } catch (error) {
       setError(error instanceof Error ? error.message : String(error));
     } finally {
@@ -124,6 +132,7 @@ export function PlatformScraper({
             {running === "clean" ? "Cleaning..." : `Start ${name} Cleaner`}
           </Button>
         </div>
+        {status && <p className="text-sm text-white">{status}</p>}
         {error && <p className="text-red-400 text-sm">{error}</p>}
       </CardContent>
     </Card>

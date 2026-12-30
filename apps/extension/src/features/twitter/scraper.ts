@@ -1,54 +1,34 @@
 import type { TabScriptResult } from "@/lib/tab-script";
 
-declare global {
-  interface Window {
-    savedPosts: unknown[];
-  }
-}
-
 type Props = {
   pages: number;
 };
 
 /** Injected into the page: scrolls the bookmarks and collects the API responses it triggers. */
 export async function twitterScraper({ pages }: Props): Promise<TabScriptResult<unknown[]>> {
-  console.log("[bookmark]", "Twitter Scraper initializing... v4");
+  window.scriptStatus = "Waiting for the page to load";
 
   const savedPosts: unknown[] = [];
 
+  // X loads bookmarks with fetch from api.x.com/graphql/<id>/BookmarkTimeline
   function init() {
-    const originalOpen = XMLHttpRequest.prototype.open;
+    const originalFetch = window.fetch;
 
-    if (originalOpen.name !== "overrideRequestListener") {
-      XMLHttpRequest.prototype.open = function overrideRequestListener(requestMethod, requestUrl) {
-        this.addEventListener("readystatechange", function readystatechange() {
-          if (
-            this.responseType !== "arraybuffer" &&
-            this.responseType !== "blob" &&
-            this.readyState === 4
-          ) {
-            if (
-              requestMethod === "GET" &&
-              typeof requestUrl === "string" &&
-              requestUrl.includes("/i/api/graphql") &&
-              this.response.includes("bookmark_timeline_v2")
-            ) {
-              const parsedResponse = JSON.parse(this.response);
-              savedPosts.push(parsedResponse);
-              window.savedPosts = savedPosts;
-            }
-          }
-        });
+    window.fetch = async (input, init) => {
+      const response = await originalFetch(input, init);
+      const url = input instanceof Request ? input.url : String(input);
 
-        // @ts-expect-error
-        // biome-ignore lint/complexity/noArguments: this is normal
-        originalOpen.apply(this, arguments);
-      };
-    }
+      if (response.ok && url.includes("/graphql/") && url.includes("/BookmarkTimeline")) {
+        const body: unknown = await response.clone().json();
+        savedPosts.push(body);
+      }
+
+      return response;
+    };
   }
 
   function openAllPostsPage() {
-    const link = document.querySelector<HTMLAnchorElement>('a[href="/i/bookmarks"]');
+    const link = document.querySelector<HTMLAnchorElement>('a[href="/i/history"]');
     link?.click();
     return link !== null;
   }
@@ -70,25 +50,24 @@ export async function twitterScraper({ pages }: Props): Promise<TabScriptResult<
 
     while (true) {
       const lastPost = getLastPost();
-      if (!lastPost) break;
+      if (!lastPost) {
+        window.scriptStatus = "No posts on the page";
+        break;
+      }
 
       lastPost.scrollIntoView({ behavior: "smooth", block: "center" });
 
       // Wait for a random delay between 1 to 2 seconds
       const delayMs = 2000 + Math.random() * 1000;
-      console.log(
-        "[bookmark]",
-        `Scrolling... Next delay: ${Math.round(delayMs)}ms | Saved posts so far: ${savedPosts.length}`,
-      );
+      window.scriptStatus = `Scrolling, captured ${savedPosts.length}/${pages} pages`;
 
       await delay(delayMs);
 
       // Check if scroll position changed
       if (window.scrollY === lastScrollY) {
         stagnantCount++;
-        console.log("[bookmark]", `Scroll position stagnant (${stagnantCount}/${stagnantLimit})`);
         if (stagnantCount >= stagnantLimit) {
-          console.log("[bookmark]", "Scroll position didn't change, stopping scroll loop.");
+          window.scriptStatus = `Reached the end, captured ${savedPosts.length} pages`;
           break;
         }
       } else {
@@ -98,10 +77,7 @@ export async function twitterScraper({ pages }: Props): Promise<TabScriptResult<
       lastScrollY = window.scrollY;
 
       if (savedPosts.length >= pages) {
-        console.log(
-          "[bookmark]",
-          `Reached the specified number of pages: ${pages}, stopping scroll loop.`,
-        );
+        window.scriptStatus = `Done, captured ${savedPosts.length} pages`;
         break;
       }
     }
@@ -110,7 +86,8 @@ export async function twitterScraper({ pages }: Props): Promise<TabScriptResult<
   await delay(5000);
   init();
 
-  if (!openAllPostsPage()) return { error: "Bookmarks link not found, are you logged in?" };
+  if (!openAllPostsPage()) return { error: "History link not found, are you logged in?" };
+  window.scriptStatus = "Opening bookmarks";
   await delay(5000);
 
   await scrollLoop2();

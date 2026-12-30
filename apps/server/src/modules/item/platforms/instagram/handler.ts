@@ -5,7 +5,7 @@ import type { PlatformHandler } from "@/core/platform";
 import { jsonParse } from "@/utils/object";
 import { relation } from "../common/relation";
 import { toDownloadTasks } from "./download-job";
-import { creatorParser } from "./parser/creator";
+import { creatorParser, unknownCreator } from "./parser/creator";
 import { postParser } from "./parser/post";
 import { taggedCreatorParser } from "./parser/tagged-creator";
 
@@ -51,10 +51,10 @@ export class InstagramHandler implements PlatformHandler {
   }
 
   private _parse(post: Media): ScrapePayload {
-    if (!post?.user) return { items: [], invalidItems: [post], relations: [], downloadTasks: [] };
+    if (!post) return { items: [], invalidItems: [post], relations: [], downloadTasks: [] };
 
     const taggedCreators = taggedCreatorParser(post.usertags);
-    const creator = creatorParser(post.user);
+    const creator = post.user ? creatorParser(post.user) : unknownCreator(post);
     const postItem = postParser(post);
 
     const downloadTasks = toDownloadTasks(post);

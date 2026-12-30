@@ -25,7 +25,7 @@ export function startJobSystem(options?: {
   if (scheduler) return;
 
   const {
-    workerCount = 4,
+    workerCount = 8,
     claimCount = 1,
     claimInterval = 5000,
     stalledMinutes = 60,
@@ -43,6 +43,7 @@ export function startJobSystem(options?: {
       for (const job of jobBatch) {
         await processJob(job);
       }
+      return jobBatch.length > 0;
     },
   });
 

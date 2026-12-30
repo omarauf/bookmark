@@ -6,7 +6,8 @@ export class WorkerScheduler {
     private readonly options: {
       workerCount: number;
       interval: number;
-      onTick: (workerId: number) => Promise<void>;
+      /** Resolves to whether it found work. The worker waits `interval` only when it did not. */
+      onTick: (workerId: number) => Promise<boolean>;
     },
   ) {}
 
@@ -33,18 +34,22 @@ export class WorkerScheduler {
     const loop = async () => {
       if (!this.running) return;
 
+      let foundWork = false;
       try {
-        await this.options.onTick(workerId);
+        foundWork = await this.options.onTick(workerId);
       } catch (err) {
         console.error(`Worker ${workerId} error:`, err);
       }
 
       if (!this.running) return;
 
-      const timeout = setTimeout(() => {
-        this.timeouts.delete(timeout);
-        void loop();
-      }, this.options.interval);
+      const timeout = setTimeout(
+        () => {
+          this.timeouts.delete(timeout);
+          void loop();
+        },
+        foundWork ? 0 : this.options.interval,
+      );
 
       this.timeouts.add(timeout);
     };

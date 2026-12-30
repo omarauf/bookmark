@@ -1,11 +1,5 @@
 import type { TabScriptResult } from "@/lib/tab-script";
 
-declare global {
-  interface Window {
-    savedPosts: unknown[];
-  }
-}
-
 type Props = {
   username: string;
   pages: number;
@@ -16,7 +10,7 @@ export async function instagramScraper({
   username,
   pages,
 }: Props): Promise<TabScriptResult<unknown[]>> {
-  console.log("[bookmark]", "Instagram Scraper initializing... v4");
+  window.scriptStatus = "Waiting for the page to load";
 
   const savedPosts: unknown[] = [];
 
@@ -39,7 +33,6 @@ export async function instagramScraper({
               // getData(this.response);
               const parsedResponse = JSON.parse(this.response);
               savedPosts.push(parsedResponse);
-              window.savedPosts = savedPosts;
             }
           }
         });
@@ -111,7 +104,10 @@ export async function instagramScraper({
   async function scrollLoop2() {
     while (true) {
       const result = getLastPostCode();
-      if (!result) break;
+      if (!result) {
+        window.scriptStatus = "No posts on the page";
+        break;
+      }
 
       const [lastPostElement] = result;
 
@@ -119,24 +115,18 @@ export async function instagramScraper({
 
       // Wait for a random delay between 1 to 2 seconds
       const delayMs = 2000 + Math.random() * 1000;
-      console.log(
-        "[bookmark]",
-        `Scrolling... Next delay: ${Math.round(delayMs)}ms | Saved posts so far: ${savedPosts.length}`,
-      );
+      window.scriptStatus = `Scrolling, captured ${savedPosts.length}/${pages} pages`;
 
       await delay(delayMs);
 
       const loadingIndicator = document.querySelector('[data-visualcompletion="loading-state"]');
       if (loadingIndicator === null) {
-        console.log("[bookmark]", "No loading indicator found, stopping scroll loop.");
+        window.scriptStatus = `Reached the end, captured ${savedPosts.length} pages`;
         break;
       }
 
       if (savedPosts.length >= pages) {
-        console.log(
-          "[bookmark]",
-          `Reached the specified number of pages: ${pages}, stopping scroll loop.`,
-        );
+        window.scriptStatus = `Done, captured ${savedPosts.length} pages`;
         break;
       }
     }
@@ -146,6 +136,7 @@ export async function instagramScraper({
   init();
 
   if (!openAllPostsPage()) return { error: "Saved posts link not found, are you logged in?" };
+  window.scriptStatus = "Opening saved posts";
   await delay(5000);
 
   await scrollLoop2();

@@ -7,7 +7,7 @@ type Props = {
 
 /** Injected into the page: opens the first saved post and un-saves one after another. */
 export async function instagramCleaner({ username, posts }: Props): Promise<TabScriptResult<null>> {
-  console.log("[bookmark]", "Instagram Post Cleaner initializing... v4");
+  window.scriptStatus = "Waiting for the page to load";
 
   function openAllPostsPage() {
     const link = document.querySelector<HTMLAnchorElement>(
@@ -27,6 +27,7 @@ export async function instagramCleaner({ username, posts }: Props): Promise<TabS
     return new Promise((resolve) => setTimeout(resolve, ms));
   }
 
+  /** Un-saves the open post and moves to the next. Resolves to whether it had an un-save button. */
   async function remove() {
     const unsaveSvg = document.querySelector('svg[aria-label="Remove"]');
     let divButton = unsaveSvg?.parentElement;
@@ -53,16 +54,23 @@ export async function instagramCleaner({ username, posts }: Props): Promise<TabS
     next?.click();
     const delay = Math.floor(Math.random() * 50) + 750;
     await new Promise((resolve) => setTimeout(resolve, delay));
+
+    return Boolean(divButton);
   }
 
   await delay(5000);
   if (!openAllPostsPage()) return { error: "Saved posts link not found, are you logged in?" };
+  window.scriptStatus = "Opening saved posts";
   await delay(5000);
   openFirstPost();
 
+  let removed = 0;
   for (let i = 0; i < posts; i++) {
-    await remove();
-    console.log("[bookmark]", `Post ${i + 1} un-saved.`);
+    const found = await remove();
+    if (found) removed++;
+    window.scriptStatus = found
+      ? `Un-saved ${removed}/${posts} posts`
+      : `No un-save button found, un-saved ${removed}/${posts} posts`;
     await delay(750);
   }
 

@@ -6,9 +6,7 @@ export function toDownloadTasks(post: Media): DownloadMediaPayload[] {
 }
 
 function downloadProfile(post: Media): DownloadMediaPayload[] {
-  const creator = post.usertags
-    ? [...post.usertags.in.map((u) => u.user), post.owner]
-    : [post.owner];
+  const creator = post.usertags ? [...post.usertags.in.map((u) => u.user), post.user] : [post.user];
 
   const mediaDownloadTasks: DownloadMediaPayload[] = [];
 

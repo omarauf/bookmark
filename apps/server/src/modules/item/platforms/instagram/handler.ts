@@ -50,11 +50,11 @@ export class InstagramHandler implements PlatformHandler {
     };
   }
 
-  private _parse(post: Media): ScrapePayload | undefined {
-    if (!post) return { items: [], invalidItems: [post], relations: [], downloadTasks: [] };
+  private _parse(post: Media): ScrapePayload {
+    if (!post?.user) return { items: [], invalidItems: [post], relations: [], downloadTasks: [] };
 
     const taggedCreators = taggedCreatorParser(post.usertags);
-    const creator = creatorParser(post.owner);
+    const creator = creatorParser(post.user);
     const postItem = postParser(post);
 
     const downloadTasks = toDownloadTasks(post);

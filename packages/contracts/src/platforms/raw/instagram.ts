@@ -56,8 +56,10 @@ export interface Media {
   is_in_profile_grid: boolean;
   profile_grid_control_enabled: boolean;
   media_cropping_info?: MediaCroppingInfo;
-  user: Owner;
-  owner: Owner;
+  /** Missing on a few posts, e.g. expiring ones. */
+  user?: Owner;
+  /** Same account as `user`. Instagram stopped sending it by December 2026. */
+  owner?: Owner;
   image_versions2: MediaImageVersions2;
   original_width: number;
   original_height: number;

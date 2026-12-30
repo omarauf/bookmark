@@ -1,16 +1,10 @@
 import type { DownloadMediaPayload } from "@workspace/contracts/job";
-import type {
-  FluffyMedia,
-  PurpleMedia,
-  TentacledMedia,
-  Variant,
-} from "@workspace/contracts/raw/twitter";
+import type { Variant } from "@workspace/contracts/raw/twitter";
 import { MediaType } from "@workspace/contracts/raw/twitter";
+import type { MediaV2 } from "@workspace/contracts/raw/twitter-v2";
 
-export function mediaParser(
-  externalId: string,
-  media: (TentacledMedia | PurpleMedia | FluffyMedia)[],
-): DownloadMediaPayload[] {
+/** Builds download tasks for a tweet's media. Old and new formats share the fields of `MediaV2`. */
+export function mediaParser(externalId: string, media: MediaV2[]): DownloadMediaPayload[] {
   const mediaDownloadTasks: DownloadMediaPayload[] = [];
 
   media.forEach((m, i) => {

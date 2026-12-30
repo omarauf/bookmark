@@ -80,6 +80,7 @@ export function parseScrapeRows(content: string, platform?: Platform): ScrapeRow
       at(media, "pk"),
       at(tweet, "rest_id"),
       at(value, "entryId"),
+      at(value, "entry_id"),
     );
     const creator = firstText(
       at(media, "owner", "username"),
@@ -91,6 +92,7 @@ export function parseScrapeRows(content: string, platform?: Platform): ScrapeRow
       at(media, "caption", "text"),
       at(value, "desc"),
       at(tweet, "legacy", "full_text"),
+      at(tweet, "details", "full_text"),
       at(value, "title"),
       typeof value === "object" ? undefined : value,
     );

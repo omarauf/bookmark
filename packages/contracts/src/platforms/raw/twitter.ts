@@ -1,6 +1,8 @@
 /** biome-ignore-all lint/suspicious/noExplicitAny: this is a generated file */
 /** biome-ignore-all lint/suspicious/noEmptyInterface: this is a generated file */
 
+import type { TweetResultsV2 } from "./twitter-v2";
+
 export interface Twitter {
   data: Data;
   errors?: Error[];
@@ -52,7 +54,7 @@ export enum CursorType {
 export interface ItemContent {
   itemType: ItemTypeEnum;
   __typename: ItemTypeEnum;
-  tweet_results: TweetResults;
+  tweet_results: TweetResults | TweetResultsV2;
   tweetDisplayType: TweetDisplayType;
 }
 

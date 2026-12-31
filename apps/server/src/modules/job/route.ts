@@ -1,4 +1,5 @@
-import { JobSchemas, type JobType, JobTypeValues } from "@workspace/contracts/job";
+import type { JobType } from "@workspace/contracts/job";
+import { FinishedJobStatusValues, JobSchemas, JobTypeValues } from "@workspace/contracts/job";
 import { and, asc, count, desc, eq, inArray } from "drizzle-orm";
 import { db } from "@/core/db";
 import { withPagination } from "@/core/db/helper/pagination";
@@ -123,6 +124,22 @@ export const jobRouter = {
       return { cancelled: result.rowCount ?? 0 };
     }),
 
+  delete: protectedProcedure
+    .input(JobSchemas.delete.request)
+    .output(JobSchemas.delete.response)
+    .handler(async ({ input: { types, statuses } }) => {
+      const result = await db
+        .delete(jobs)
+        .where(
+          and(
+            inArray(jobs.status, statuses.length ? statuses : FinishedJobStatusValues),
+            types.length ? inArray(jobs.type, types) : undefined,
+          ),
+        );
+
+      return { deleted: result.rowCount ?? 0 };
+    }),
+
   reclaimStale: protectedProcedure
     .input(JobSchemas.reclaimStale.request)
     .output(JobSchemas.reclaimStale.response)
@@ -137,17 +154,11 @@ export const jobRouter = {
     .handler(async ({ input }) => {
       const where = input?.types ? inArray(jobs.type, input.types) : undefined;
 
-      const statusRows = await db
-        .select({ status: jobs.status, count: count() })
+      const rows = await db
+        .select({ type: jobs.type, status: jobs.status, count: count() })
         .from(jobs)
         .where(where)
-        .groupBy(jobs.status);
-
-      const typeRows = await db
-        .select({ type: jobs.type, count: count() })
-        .from(jobs)
-        .where(where)
-        .groupBy(jobs.type);
+        .groupBy(jobs.type, jobs.status);
 
       const byType = Object.fromEntries(JobTypeValues.map((type) => [type, 0]));
 
@@ -160,18 +171,13 @@ export const jobRouter = {
         cancelled: 0,
         retrying: 0,
         byType: byType as Record<JobType, number>,
+        byTypeAndStatus: rows,
       };
 
-      for (const row of statusRows) {
-        const value = Number(row.count);
-        result.total += value;
-        if (row.status in result) {
-          result[row.status as keyof typeof result] = value as never;
-        }
-      }
-
-      for (const row of typeRows) {
-        result.byType[row.type] = Number(row.count);
+      for (const row of rows) {
+        result.total += row.count;
+        result[row.status] += row.count;
+        result.byType[row.type] += row.count;
       }
 
       return result;

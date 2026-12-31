@@ -6,6 +6,7 @@ import { useDataTable } from "@/hooks/use-data-table";
 import { useGetJobTableColumns } from "@/modules/jobs/column";
 import { JobLogsDialog } from "@/modules/jobs/job-logs-dialog";
 import { JobCancelAllButton } from "./buttons/cancel-all";
+import { JobDeleteButton } from "./buttons/delete";
 import { ReclaimButton } from "./buttons/reclaim";
 import { JobRefreshButton } from "./buttons/refresh";
 
@@ -46,6 +47,8 @@ export function JobTable({ className, items, totalCount, totalPages }: Props) {
           <JobRefreshButton />
 
           <JobCancelAllButton />
+
+          <JobDeleteButton />
         </DataTableToolbar>
       </DataTable>
 

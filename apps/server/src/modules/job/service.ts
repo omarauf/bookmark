@@ -1,5 +1,6 @@
 import type { CreateJob, Job, LogLevel } from "@workspace/contracts/job";
-import { and, asc, eq, inArray, lte, or } from "drizzle-orm";
+import { and, asc, DrizzleQueryError, eq, inArray, lte, or } from "drizzle-orm";
+import { DatabaseError } from "pg";
 import { db } from "@/core/db";
 import { replaceNullWithUndefined } from "@/utils/object";
 import { jobLogs, jobs } from "./schema";
@@ -83,6 +84,18 @@ export async function log(
   message: string,
   metadata?: Record<string, unknown>,
 ) {
-  const [log] = await db.insert(jobLogs).values({ jobId, level, message, metadata }).returning();
-  return log;
+  try {
+    await db.insert(jobLogs).values({ jobId, level, message, metadata });
+  } catch (error) {
+    // A cancelled job can be deleted while its handler is still running. Losing the log must not stop it midway.
+    if (!isForeignKeyViolation(error)) throw error;
+  }
+}
+
+function isForeignKeyViolation(error: unknown) {
+  return (
+    error instanceof DrizzleQueryError &&
+    error.cause instanceof DatabaseError &&
+    error.cause.code === "23503"
+  );
 }

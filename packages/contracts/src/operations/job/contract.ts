@@ -4,7 +4,7 @@ import {
   PaginationResultSchema,
 } from "../../foundation/pagination-query";
 import { JobLogSchema, JobSchema } from "./entity";
-import { JobStatusEnum, JobTypeEnum } from "./enum";
+import { FinishedJobStatusEnum, JobStatusEnum, JobTypeEnum } from "./enum";
 
 export const JobSchemas = {
   list: {
@@ -43,6 +43,14 @@ export const JobSchemas = {
     response: z.object({ cancelled: z.number().int().min(0) }),
   },
 
+  delete: {
+    request: z.object({
+      types: JobTypeEnum.array(),
+      statuses: FinishedJobStatusEnum.array(),
+    }),
+    response: z.object({ deleted: z.number().int().min(0) }),
+  },
+
   reclaimStale: {
     request: z.object({ stalledMinutes: z.number().int().min(1).default(60) }).optional(),
     response: z.object({ reclaimed: z.number().int().min(0) }),
@@ -59,6 +67,9 @@ export const JobSchemas = {
       cancelled: z.number().int(),
       retrying: z.number().int(),
       byType: z.record(JobTypeEnum, z.number()),
+      byTypeAndStatus: z
+        .object({ type: JobTypeEnum, status: JobStatusEnum, count: z.number().int() })
+        .array(),
     }),
   },
 };

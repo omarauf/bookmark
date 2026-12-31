@@ -13,3 +13,4 @@ export type DownloadMediaPayload = z.infer<typeof JobPayloadSchemas.downloadMedi
 export type JobPayload = Required<Job>["payload"];
 
 export type ListJob = z.infer<typeof JobSchemas.list.request>;
+export type DeleteJobs = z.infer<typeof JobSchemas.delete.request>;

@@ -3,17 +3,7 @@ import { useNavigate, useSearch } from "@tanstack/react-router";
 import { JobStatusValues, JobTypeValues } from "@workspace/contracts/job";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { orpc } from "@/integrations/orpc";
-
-function formatLabel(value: string) {
-  return value
-    .split("_")
-    .map((word, index) => {
-      if (word === "imdb") return "IMDb";
-      if (word === "youtube") return "YouTube";
-      return index === 0 ? word.charAt(0).toUpperCase() + word.slice(1) : word;
-    })
-    .join(" ");
-}
+import { formatLabel } from "@/modules/jobs/format-label";
 
 type FilterRowProps<Value extends string> = {
   label: string;

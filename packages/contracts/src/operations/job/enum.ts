@@ -27,6 +27,13 @@ export const JobStatusEnum = z.enum([
 export type JobStatus = z.infer<typeof JobStatusEnum>;
 export const JobStatusValues = JobStatusEnum.options as [JobStatus, ...JobStatus[]];
 
+export const FinishedJobStatusEnum = JobStatusEnum.extract(["completed", "failed", "cancelled"]);
+export type FinishedJobStatus = z.infer<typeof FinishedJobStatusEnum>;
+export const FinishedJobStatusValues = FinishedJobStatusEnum.options as [
+  FinishedJobStatus,
+  ...FinishedJobStatus[],
+];
+
 export const LogLevelEnum = z.enum(["debug", "info", "warn", "error"]);
 export type LogLevel = z.infer<typeof LogLevelEnum>;
 export const LogLevelValues = LogLevelEnum.options as [LogLevel, ...LogLevel[]];

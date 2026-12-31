@@ -1,31 +1,40 @@
 import { router } from "expo-router";
 import { SymbolView } from "expo-symbols";
 import { useState } from "react";
-import { FlatList, Pressable, Text, View } from "react-native";
+import { Pressable, ScrollView, Text, View, type ViewStyle } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
-import { formatCount, formatDate, formatDuration } from "@/data/format";
-import { useLibrary } from "@/data/store";
-import type { Post, Scene } from "@/data/types";
-import { usePlayback } from "@/hooks/use-playback";
+import { formatCount, formatDate, postMusic, postStats } from "@/data/format";
+import type { NormalizedMedia, Post } from "@/data/types";
 import { useTheme } from "@/theme";
 
+import { MediaPager } from "./media-pager";
+import { Avatar } from "./picture";
 import { actionBarHeight } from "./post-actions";
-import { Avatar, SceneImage } from "./scene-image";
+import { VideoClip, VideoProgress } from "./video-clip";
 
 const navigationBarHeight = 54;
+const expandedCaptionHeight = 260;
 
 type PostPageProps = { post: Post; width: number; height: number; isActive: boolean };
 
 export function PostPage({ post, width, height, isActive }: PostPageProps) {
   const theme = useTheme();
   const insets = useSafeAreaInsets();
+  const top = insets.top + navigationBarHeight;
   const bottom = insets.bottom + actionBarHeight + 16;
 
   if (post.platform === "tiktok") {
     return (
       <View style={{ width, height, backgroundColor: "#000000" }}>
-        <ImmersiveVideo post={post} isActive={isActive} bottom={bottom} />
+        <ImmersivePost
+          post={post}
+          width={width}
+          height={height}
+          isActive={isActive}
+          top={top}
+          bottom={bottom}
+        />
       </View>
     );
   }
@@ -35,7 +44,7 @@ export function PostPage({ post, width, height, isActive }: PostPageProps) {
       style={{
         width,
         height,
-        paddingTop: insets.top + navigationBarHeight,
+        paddingTop: top,
         paddingBottom: bottom,
         backgroundColor: theme.background,
       }}
@@ -43,41 +52,36 @@ export function PostPage({ post, width, height, isActive }: PostPageProps) {
       {post.platform === "instagram" ? (
         <InstagramPost post={post} width={width} isActive={isActive} />
       ) : (
-        <TwitterPost post={post} width={width} />
+        <TwitterPost post={post} width={width} isActive={isActive} />
       )}
     </View>
   );
 }
 
-function Creator({
-  id,
-  color,
-  subtitleColor,
-}: {
-  id: string;
-  color: string;
-  subtitleColor: string;
-}) {
-  const { profiles } = useLibrary();
-  const profile = profiles.find((entry) => entry.id === id);
-  if (!profile) return null;
-  return (
-    <Pressable
-      onPress={() => router.push({ pathname: "/profile/[id]", params: { id } })}
-      style={{ flexDirection: "row", alignItems: "center", gap: 11 }}
-    >
-      <Avatar scene={profile.avatar} />
-      <View>
-        <Text style={{ fontSize: 15, fontWeight: "600", color }}>{profile.name}</Text>
-        <Text style={{ fontSize: 13, color: subtitleColor }}>@{profile.username}</Text>
-      </View>
-    </Pressable>
-  );
-}
+type CreatorProps = { creator: Post["creator"]; color: string; subtitleColor: string };
 
-function Caption({ text, color }: { text: string; color: string }) {
+const Creator = ({ creator, color, subtitleColor }: CreatorProps) => (
+  <Pressable
+    onPress={() => router.push({ pathname: "/profile/[id]", params: { id: creator.id } })}
+    style={{ flexDirection: "row", alignItems: "center", gap: 11 }}
+  >
+    <Avatar path={creator.avatar} />
+    <View style={{ flexShrink: 1 }}>
+      <Text numberOfLines={1} style={{ fontSize: 15, fontWeight: "600", color }}>
+        {creator.name}
+      </Text>
+      <Text numberOfLines={1} style={{ fontSize: 13, color: subtitleColor }}>
+        @{creator.username}
+      </Text>
+    </View>
+  </Pressable>
+);
+
+function Caption({ text, color }: { text?: string; color: string }) {
   const [isExpanded, setIsExpanded] = useState(false);
-  return (
+  if (!text) return null;
+
+  const caption = (
     <Text
       numberOfLines={isExpanded ? undefined : 3}
       onPress={() => setIsExpanded(!isExpanded)}
@@ -86,210 +90,165 @@ function Caption({ text, color }: { text: string; color: string }) {
       {text}
     </Text>
   );
+  if (!isExpanded) return caption;
+  return (
+    <ScrollView bounces={false} style={{ flexGrow: 0, maxHeight: expandedCaptionHeight }}>
+      {caption}
+    </ScrollView>
+  );
+}
+
+/** Follows the shape of the first picture, within limits that leave room for the text. */
+function mediaRatio([first]: NormalizedMedia[], tallest: number) {
+  if (!first?.width || !first.height) return 1;
+  return Math.min(Math.max(first.width / first.height, tallest), 1.91);
 }
 
 function InstagramPost({ post, width, isActive }: Omit<PostPageProps, "height">) {
   const theme = useTheme();
+  const music = postMusic(post);
+  const location = post.platform === "instagram" ? post.location?.name : undefined;
+
   return (
     <>
       <View style={{ paddingHorizontal: 16, paddingVertical: 10 }}>
-        <Creator id={post.creatorId} color={theme.text} subtitleColor={theme.secondary} />
+        <Creator creator={post.creator} color={theme.text} subtitleColor={theme.secondary} />
       </View>
-      <View style={{ width, aspectRatio: 1 / 1.1, flexShrink: 1 }}>
-        {post.duration ? (
-          <InlineVideo scene={post.scenes[0]} duration={post.duration} isActive={isActive} />
-        ) : (
-          <MediaPager scenes={post.scenes} width={width} />
-        )}
+      <View style={{ width, aspectRatio: mediaRatio(post.media, 9 / 16), flexShrink: 1 }}>
+        <MediaPager media={post.media} width={width} isActive={isActive} />
       </View>
       <View style={{ padding: 16, gap: 8 }}>
         <Text style={{ fontSize: 13, color: theme.secondary, fontVariant: ["tabular-nums"] }}>
           {[
-            ...post.stats.map(({ value, label }) => `${formatCount(value)} ${label}`),
+            ...postStats(post).map(({ value, label }) => `${formatCount(value)} ${label}`),
             formatDate(post.publishedAt),
           ].join("   ")}
         </Text>
         <Caption text={post.caption} color={theme.text} />
-        {post.location && (
-          <IconLine icon="mappin.and.ellipse" text={post.location} color={theme.secondary} />
-        )}
+        {location && <IconLine icon="mappin.and.ellipse" text={location} color={theme.secondary} />}
+        {music && <IconLine icon="music.note" text={music} color={theme.secondary} />}
       </View>
     </>
   );
 }
 
-function MediaPager({ scenes, width }: { scenes: Scene[]; width: number }) {
-  const [index, setIndex] = useState(0);
+type ImmersivePostProps = PostPageProps & { top: number; bottom: number };
+
+function ImmersivePost({ post, width, height, isActive, top, bottom }: ImmersivePostProps) {
+  const [first] = post.media;
+  const music = postMusic(post);
+
+  const details = (
+    <>
+      <Creator creator={post.creator} color="#ffffff" subtitleColor="rgba(255,255,255,0.75)" />
+      <Caption text={post.caption} color="#ffffff" />
+      {music && <IconLine icon="music.note" text={music} color="#ffffff" />}
+      <Text style={{ fontSize: 13, fontWeight: "500", color: "#ffffff" }}>
+        {postStats(post)
+          .map(({ value, label }) => `${formatCount(value)} ${label}`)
+          .join("   ")}
+      </Text>
+    </>
+  );
+
+  if (first?.type === "video") {
+    return (
+      <VideoClip
+        media={first}
+        isActive={isActive}
+        // Fills the screen only when that crops little.
+        contentFit={first.width / first.height < 0.65 ? "cover" : "contain"}
+        controls={(clip) => (
+          <Shade bottom={bottom}>
+            {details}
+            <VideoProgress clip={clip} />
+          </Shade>
+        )}
+      />
+    );
+  }
   return (
     <>
-      <FlatList
-        horizontal
-        pagingEnabled
-        data={scenes}
-        keyExtractor={(scene) => scene}
-        scrollEnabled={scenes.length > 1}
-        showsHorizontalScrollIndicator={false}
-        onMomentumScrollEnd={({ nativeEvent }) =>
-          setIndex(Math.round(nativeEvent.contentOffset.x / width))
-        }
-        renderItem={({ item }) => <SceneImage scene={item} style={{ width, height: "100%" }} />}
-      />
-      {scenes.length > 1 && (
-        <Pill style={{ top: 12, right: 12 }} text={`${index + 1} of ${scenes.length}`} />
-      )}
+      <View style={{ width, height }}>
+        <MediaPager media={post.media} width={width} isActive={isActive} counterTop={top} />
+      </View>
+      <Shade bottom={bottom}>{details}</Shade>
     </>
   );
 }
 
-function InlineVideo({
-  scene,
-  duration,
-  isActive,
-}: {
-  scene: Scene;
-  duration: number;
-  isActive: boolean;
-}) {
-  const { position, isPlaying, isMuted, togglePlaying, toggleMuted } = usePlayback(
-    duration,
-    isActive,
-  );
-  return (
-    <Pressable onPress={togglePlaying} style={{ flex: 1 }}>
-      <SceneImage scene={scene} style={{ flex: 1 }} />
-      {!isPlaying && <PlayMark />}
-      <Pill
-        style={{ bottom: 12, left: 12 }}
-        text={`${formatDuration(position)} / ${formatDuration(duration)}`}
-      />
-      <Pressable
-        onPress={toggleMuted}
-        hitSlop={10}
-        style={{ position: "absolute", right: 16, bottom: 14 }}
-      >
-        <MuteIcon isMuted={isMuted} />
-      </Pressable>
-    </Pressable>
-  );
-}
+const Shade = ({ bottom, children }: React.PropsWithChildren<{ bottom: number }>) => (
+  <View
+    pointerEvents="box-none"
+    style={{
+      position: "absolute",
+      left: 0,
+      right: 0,
+      bottom: 0,
+      gap: 10,
+      paddingTop: 120,
+      paddingHorizontal: 20,
+      paddingBottom: bottom,
+      experimental_backgroundImage:
+        "linear-gradient(to bottom, rgba(0,0,0,0), rgba(0,0,0,0.72) 45%, rgba(0,0,0,0.92))",
+    }}
+  >
+    {children}
+  </View>
+);
 
-function ImmersiveVideo({
-  post,
-  isActive,
-  bottom,
-}: {
-  post: Post;
-  isActive: boolean;
-  bottom: number;
-}) {
-  const duration = post.duration ?? 0;
-  const { position, isPlaying, isMuted, togglePlaying, toggleMuted } = usePlayback(
-    duration,
-    isActive,
-  );
-  const faded = "rgba(255,255,255,0.75)";
+const card: ViewStyle = { borderRadius: 18, borderCurve: "continuous", overflow: "hidden" };
 
-  return (
-    <Pressable onPress={togglePlaying} style={{ flex: 1, justifyContent: "flex-end" }}>
-      <SceneImage
-        scene={post.scenes[0]}
-        style={{ position: "absolute", top: 0, right: 0, bottom: 0, left: 0 }}
-      />
-      {!isPlaying && <PlayMark />}
-      <View
-        style={{
-          gap: 10,
-          paddingTop: 120,
-          paddingHorizontal: 20,
-          paddingBottom: bottom,
-          experimental_backgroundImage:
-            "linear-gradient(to bottom, rgba(0,0,0,0), rgba(0,0,0,0.72) 45%, rgba(0,0,0,0.92))",
-        }}
-      >
-        <Creator id={post.creatorId} color="#ffffff" subtitleColor={faded} />
-        <Caption text={post.caption} color="#ffffff" />
-        {post.music && <IconLine icon="music.note" text={post.music} color="#ffffff" />}
-        <Text style={{ fontSize: 13, fontWeight: "500", color: "#ffffff" }}>
-          {post.stats.map(({ value, label }) => `${formatCount(value)} ${label}`).join("   ")}
-        </Text>
-        <View style={{ flexDirection: "row", alignItems: "center", gap: 10 }}>
-          <Time seconds={position} />
-          <View
-            style={{
-              flex: 1,
-              height: 4,
-              borderRadius: 2,
-              backgroundColor: "rgba(255,255,255,0.3)",
-            }}
-          >
-            <View
-              style={{
-                width: `${duration ? (position / duration) * 100 : 0}%`,
-                height: 4,
-                borderRadius: 2,
-                backgroundColor: "#ffffff",
-              }}
-            />
-          </View>
-          <Time seconds={duration} />
-          <Pressable onPress={toggleMuted} hitSlop={12}>
-            <MuteIcon isMuted={isMuted} />
-          </Pressable>
-        </View>
-      </View>
-    </Pressable>
-  );
-}
-
-function TwitterPost({ post, width }: { post: Post; width: number }) {
+function TwitterPost({ post, width, isActive }: Omit<PostPageProps, "height">) {
   const theme = useTheme();
-  const { profiles } = useLibrary();
-  const quoted = profiles.find((profile) => profile.id === post.quote?.creatorId);
+  const { quoteItem: quote } = post;
+  const mediaWidth = width - 32;
 
   return (
-    <View style={{ flexShrink: 1, paddingHorizontal: 16, paddingTop: 10, gap: 14 }}>
-      <Creator id={post.creatorId} color={theme.text} subtitleColor={theme.secondary} />
-      <Text selectable style={{ fontSize: 20, lineHeight: 28, color: theme.text }}>
-        {post.caption}
-      </Text>
-      {post.scenes.length > 0 && (
-        <View
-          style={{
-            width: width - 32,
-            aspectRatio: 4 / 3,
-            flexShrink: 1,
-            borderRadius: 18,
-            borderCurve: "continuous",
-            overflow: "hidden",
-          }}
-        >
-          <MediaPager scenes={post.scenes} width={width - 32} />
+    <ScrollView
+      // Without a bounce, a swipe at either end moves on to the next post.
+      bounces={false}
+      contentContainerStyle={{ paddingHorizontal: 16, paddingVertical: 10, gap: 14 }}
+    >
+      <Creator creator={post.creator} color={theme.text} subtitleColor={theme.secondary} />
+      {post.caption && (
+        <Text selectable style={{ fontSize: 20, lineHeight: 28, color: theme.text }}>
+          {post.caption}
+        </Text>
+      )}
+      {post.media.length > 0 && (
+        <View style={{ ...card, width: mediaWidth, aspectRatio: mediaRatio(post.media, 3 / 4) }}>
+          <MediaPager media={post.media} width={mediaWidth} isActive={isActive} />
         </View>
       )}
-      {post.quote && quoted && (
-        <View
-          style={{
-            flexShrink: 1,
-            borderWidth: 1,
-            borderColor: theme.separator,
-            borderRadius: 18,
-            borderCurve: "continuous",
-            overflow: "hidden",
-          }}
-        >
+      {quote && (
+        <View style={{ ...card, borderWidth: 1, borderColor: theme.separator }}>
           <View style={{ padding: 14, gap: 8 }}>
             <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
-              <Avatar scene={quoted.avatar} size={24} />
+              <Avatar path={quote.creator.avatar} size={24} />
               <Text style={{ fontSize: 14, fontWeight: "600", color: theme.text }}>
-                {quoted.name}
+                {quote.creator.name}
               </Text>
-              <Text style={{ fontSize: 14, color: theme.secondary }}>@{quoted.username}</Text>
+              <Text numberOfLines={1} style={{ flex: 1, fontSize: 14, color: theme.secondary }}>
+                @{quote.creator.username}
+              </Text>
             </View>
-            <Text style={{ fontSize: 15, lineHeight: 21, color: theme.text }}>
-              {post.quote.text}
-            </Text>
+            {quote.caption && (
+              <Text style={{ fontSize: 15, lineHeight: 21, color: theme.text }}>
+                {quote.caption}
+              </Text>
+            )}
           </View>
-          <SceneImage scene={post.quote.scene} style={{ width: "100%", aspectRatio: 2 }} />
+          {quote.media.length > 0 && (
+            <View style={{ width: mediaWidth, aspectRatio: mediaRatio(quote.media, 1) }}>
+              <MediaPager
+                media={quote.media}
+                width={mediaWidth}
+                // One video at a time: the post's own goes first.
+                isActive={isActive && post.media.length === 0}
+              />
+            </View>
+          )}
         </View>
       )}
       <Text style={{ fontSize: 13, color: theme.secondary }}>{formatDate(post.publishedAt)}</Text>
@@ -302,7 +261,7 @@ function TwitterPost({ post, width }: { post: Post; width: number }) {
           borderTopColor: theme.separator,
         }}
       >
-        {post.stats.map(({ value, label }) => (
+        {postStats(post).map(({ value, label }) => (
           <View key={label} style={{ gap: 2 }}>
             <Text style={{ fontSize: 16, fontWeight: "700", color: theme.text }}>
               {formatCount(value)}
@@ -311,91 +270,17 @@ function TwitterPost({ post, width }: { post: Post; width: number }) {
           </View>
         ))}
       </View>
-    </View>
+    </ScrollView>
   );
 }
 
-const IconLine = ({
-  icon,
-  text,
-  color,
-}: {
-  icon: "mappin.and.ellipse" | "music.note";
-  text: string;
-  color: string;
-}) => (
+type IconLineProps = { icon: "mappin.and.ellipse" | "music.note"; text: string; color: string };
+
+const IconLine = ({ icon, text, color }: IconLineProps) => (
   <View style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
     <SymbolView name={icon} size={14} tintColor={color} />
-    <Text style={{ fontSize: 13, color }}>{text}</Text>
-  </View>
-);
-
-const Time = ({ seconds }: { seconds: number }) => (
-  <Text
-    style={{ fontSize: 12, fontWeight: "600", color: "#ffffff", fontVariant: ["tabular-nums"] }}
-  >
-    {formatDuration(seconds)}
-  </Text>
-);
-
-const MuteIcon = ({ isMuted }: { isMuted: boolean }) => (
-  <SymbolView
-    name={isMuted ? "speaker.slash.fill" : "speaker.wave.2.fill"}
-    size={20}
-    tintColor="#ffffff"
-  />
-);
-
-const Pill = ({
-  text,
-  style,
-}: {
-  text: string;
-  style: { top?: number; right?: number; bottom?: number; left?: number };
-}) => (
-  <View
-    pointerEvents="none"
-    style={{
-      position: "absolute",
-      paddingHorizontal: 10,
-      paddingVertical: 5,
-      borderRadius: 14,
-      backgroundColor: "rgba(0,0,0,0.6)",
-      ...style,
-    }}
-  >
-    <Text
-      style={{ fontSize: 13, fontWeight: "600", color: "#ffffff", fontVariant: ["tabular-nums"] }}
-    >
+    <Text numberOfLines={1} style={{ flexShrink: 1, fontSize: 13, color }}>
       {text}
     </Text>
-  </View>
-);
-
-export const PlayMark = () => (
-  <View
-    pointerEvents="none"
-    style={{
-      position: "absolute",
-      top: 0,
-      right: 0,
-      bottom: 0,
-      left: 0,
-      alignItems: "center",
-      justifyContent: "center",
-    }}
-  >
-    <View
-      style={{
-        width: 64,
-        height: 64,
-        borderRadius: 32,
-        alignItems: "center",
-        justifyContent: "center",
-        backgroundColor: "rgba(0,0,0,0.55)",
-      }}
-    >
-      <SymbolView name="play.fill" size={26} tintColor="#ffffff" />
-    </View>
   </View>
 );

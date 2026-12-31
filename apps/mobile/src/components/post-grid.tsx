@@ -1,42 +1,58 @@
+import { ContentUnavailableView } from "@expo/ui/swift-ui";
+import { useInfiniteQuery } from "@tanstack/react-query";
 import { router } from "expo-router";
 import { SymbolView, type SymbolViewProps } from "expo-symbols";
 import { FlatList, Pressable, Text, View } from "react-native";
 
+import { useCollections } from "@/data/collections";
 import { formatDate, formatDuration } from "@/data/format";
-import type { PostSource } from "@/data/queries";
-import { marksOf, useLibrary } from "@/data/store";
+import { type PostSource, postInput, postList } from "@/data/lists";
+import { useStore } from "@/data/store";
 import type { Display, Post } from "@/data/types";
+import { usePages } from "@/hooks/use-pages";
 import { useTheme } from "@/theme";
 
-import { SceneImage } from "./scene-image";
+import { LoadState } from "./load-state";
+import { Picture } from "./picture";
+import { SwiftInline } from "./swift-host";
 
 const gap = 2;
 const columnsFor: Record<Display["size"], number> = { S: 4, M: 3, L: 2 };
 const ratioFor: Record<Display["shape"], number> = { wide: 4 / 3, square: 1, tall: 3 / 4 };
 
 type PostGridProps = {
-  posts: Post[];
   source: PostSource;
-  header?: React.ReactElement;
+  /** Gets the number of posts, or undefined while they load. */
+  header: (total?: number) => React.ReactElement;
   empty?: React.ReactElement;
 };
 
-export function PostGrid({ posts, source, header, empty }: PostGridProps) {
-  const { display } = useLibrary();
+const noPosts = <ContentUnavailableView title="No posts" systemImage="square.grid.2x2" />;
+
+export function PostGrid({ source, header, empty = noPosts }: PostGridProps) {
+  const { display, filters } = useStore();
+  const { collections } = useCollections();
+  const query = useInfiniteQuery(postList(postInput(source, filters, collections)));
+  const { items, total, listProps } = usePages(query);
   const columns = columnsFor[display.size];
 
   return (
     <FlatList
       // FlatList cannot change numColumns while mounted.
       key={columns}
-      data={posts}
+      data={items}
       numColumns={columns}
       keyExtractor={(post) => post.id}
       contentInsetAdjustmentBehavior="automatic"
       columnWrapperStyle={{ gap }}
       contentContainerStyle={{ gap }}
-      ListHeaderComponent={header}
-      ListEmptyComponent={empty}
+      ListHeaderComponent={header(total)}
+      ListEmptyComponent={
+        <SwiftInline style={{ marginTop: 80 }}>
+          <LoadState query={query} empty={empty} />
+        </SwiftInline>
+      }
+      {...listProps}
       renderItem={({ item }) => (
         <PostTile
           post={item}
@@ -55,8 +71,8 @@ type PostTileProps = { post: Post; width: `${number}%`; onPress: () => void };
 
 function PostTile({ post, width, onPress }: PostTileProps) {
   const theme = useTheme();
-  const { display, marks, profiles } = useLibrary();
-  const [scene] = post.scenes;
+  const { display } = useStore();
+  const [media] = post.media;
 
   return (
     <Pressable
@@ -70,8 +86,12 @@ function PostTile({ post, width, onPress }: PostTileProps) {
           overflow: "hidden",
         }}
       >
-        {scene ? (
-          <SceneImage scene={scene} contentFit={display.fit} style={{ flex: 1 }} />
+        {media ? (
+          <Picture
+            path={media.type === "video" ? media.thumbnail : media.key}
+            contentFit={display.fit}
+            style={{ flex: 1 }}
+          />
         ) : (
           <Text
             numberOfLines={display.size === "S" ? 4 : 6}
@@ -80,22 +100,20 @@ function PostTile({ post, width, onPress }: PostTileProps) {
             {post.caption}
           </Text>
         )}
-        {post.type === "carousel" && <Badge icon="square.on.square" style={{ top: 5, right: 5 }} />}
-        {post.duration !== undefined && (
+        {post.media.length > 1 && <Badge icon="square.on.square" style={{ top: 5, right: 5 }} />}
+        {media?.type === "video" && (
           <Badge
             icon="play.fill"
-            label={formatDuration(post.duration)}
+            label={media.duration ? formatDuration(media.duration) : undefined}
             style={{ bottom: 5, left: 5 }}
           />
         )}
-        {marksOf(marks, post.id).favorite && (
-          <Badge icon="heart.fill" style={{ bottom: 5, right: 5 }} />
-        )}
+        {post.favorite && <Badge icon="heart.fill" style={{ bottom: 5, right: 5 }} />}
       </View>
       {display.details && (
         <View style={{ paddingHorizontal: 6, paddingVertical: 5 }}>
           <Text numberOfLines={1} style={{ fontSize: 12, fontWeight: "600", color: theme.text }}>
-            {profiles.find((profile) => profile.id === post.creatorId)?.name}
+            {post.creator.name}
           </Text>
           <Text numberOfLines={1} style={{ fontSize: 11, color: theme.secondary }}>
             {formatDate(post.publishedAt)}

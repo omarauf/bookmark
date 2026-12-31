@@ -6,6 +6,21 @@ import { items } from "../item/schema";
 import { relations } from "../relation/schema";
 import { mapItemToProfile } from "./mapper";
 
+// Columns of `relations` are written out by hand: inside `extras` Drizzle points every
+// column reference at `items`.
+const countRelations = (type: "created_by" | "tagged") =>
+  sql<number>`(select count(*) from ${relations} r where r.to_item_id = ${items.id} and r.relation_type = ${type})`;
+
+const withCounts = {
+  postCount: countRelations("created_by").as("post_count"),
+  tagCount: countRelations("tagged").as("tag_count"),
+};
+
+const withMarks = {
+  collections: { columns: { collectionId: true } },
+  tags: { columns: { tagId: true } },
+} as const;
+
 export const profileRouter = {
   list: protectedProcedure
     .input(ProfileSchemas.list.request)
@@ -33,17 +48,10 @@ export const profileRouter = {
           where: filterExpression,
           limit: input.perPage,
           offset: offset,
-          extras: {
-            postCount:
-              sql<number>`(select count(*) from ${relations} where ${relations.toItemId} = ${items.id} and ${relations.relationType} = 'created_by')`.as(
-                "post_count",
-              ),
-            tagCount:
-              sql<number>`(select count(*) from ${relations} where ${relations.toItemId} = ${items.id} and ${relations.relationType} = 'tagged')`.as(
-                "tag_count",
-              ),
-          },
-          orderBy: input.sortOrder === "asc" ? asc(orderBy) : desc(orderBy),
+          with: withMarks,
+          extras: withCounts,
+          // The id keeps pages from overlapping when profiles tie, such as on post count.
+          orderBy: [input.sortOrder === "asc" ? asc(orderBy) : desc(orderBy), desc(items.id)],
         }),
 
         db.select({ totalCount: count() }).from(items).where(filterExpression),
@@ -60,5 +68,20 @@ export const profileRouter = {
         hasNextPage: input.page < Math.ceil(totalCount / input.perPage),
         hasPreviousPage: input.page > 1,
       };
+    }),
+
+  get: protectedProcedure
+    .input(ProfileSchemas.get.request)
+    .output(ProfileSchemas.get.response)
+    .errors({ NOT_FOUND: { message: "Profile not found" } })
+    .handler(async ({ input: { id }, errors }) => {
+      const item = await db.query.items.findFirst({
+        where: and(eq(items.id, id), eq(items.kind, "profile")),
+        with: withMarks,
+        extras: withCounts,
+      });
+      if (!item) throw errors.NOT_FOUND();
+
+      return mapItemToProfile(item);
     }),
 };

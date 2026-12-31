@@ -13,12 +13,12 @@ import {
 import { router } from "expo-router";
 import { View } from "react-native";
 
-import { platformNames, watchSubtitle } from "@/data/format";
-import type { CollectionNode } from "@/data/queries";
-import type { Profile, Scene, Tag, WatchItem } from "@/data/types";
+import { platformName, watchSubtitle } from "@/data/format";
+import type { Tag } from "@/data/tags";
+import type { Collection, Profile, WatchItem } from "@/data/types";
 import { useTheme } from "@/theme";
 
-import { SceneImage } from "./scene-image";
+import { Avatar, Picture } from "./picture";
 
 type RowProps = {
   children: React.ReactNode;
@@ -54,15 +54,21 @@ export function Row({ children, onPress, count, accessory, level = 0 }: RowProps
   );
 }
 
+type Size = { width: number; height: number };
 type AccessoryProps = { accessory?: React.ReactNode; onPress?: () => void };
 
 export const CollectionRow = ({
   collection,
-  count,
+  isNested = true,
   onPress = () => router.push({ pathname: "/collection/[id]", params: { id: collection.id } }),
   ...props
-}: { collection: CollectionNode; count: number } & AccessoryProps) => (
-  <Row onPress={onPress} count={count} level={collection.level} {...props}>
+}: { collection: Collection; isNested?: boolean } & AccessoryProps) => (
+  <Row
+    onPress={onPress}
+    count={collection.count}
+    level={isNested ? collection.level - 1 : 0}
+    {...props}
+  >
     <Image systemName="folder.fill" size={18} color={collection.color} />
     <Text modifiers={[lineLimit(1)]}>{collection.label}</Text>
   </Row>
@@ -70,23 +76,20 @@ export const CollectionRow = ({
 
 export const TagRow = ({
   tag,
-  count,
   onPress = () => router.push({ pathname: "/tag/[id]", params: { id: tag.id } }),
   ...props
-}: { tag: Tag; count: number } & AccessoryProps) => (
-  <Row onPress={onPress} count={count} {...props}>
+}: { tag: Tag } & AccessoryProps) => (
+  <Row onPress={onPress} count={tag.count} {...props}>
     <Circle modifiers={[foregroundStyle(tag.color), frame({ width: 12, height: 12 })]} />
-    <Text modifiers={[lineLimit(1)]}>{tag.id}</Text>
+    <Text modifiers={[lineLimit(1)]}>{tag.name}</Text>
   </Row>
 );
 
-type ThumbnailProps = { scene: Scene; width: number; height: number; radius: number };
-
-const Thumbnail = ({ scene, width, height, radius }: ThumbnailProps) => (
+const RowPicture = ({ width, height, children }: React.PropsWithChildren<Size>) => (
   <RNHostView matchContents>
     {/* The picture must not swallow taps meant for the SwiftUI button around it. */}
     <View pointerEvents="none" style={{ width, height }}>
-      <SceneImage scene={scene} style={{ flex: 1, borderRadius: radius }} />
+      {children}
     </View>
   </RNHostView>
 );
@@ -109,23 +112,30 @@ function TwoLines({ title, subtitle }: { title: string; subtitle: string }) {
   );
 }
 
-export const ProfileRow = ({ profile, count }: { profile: Profile; count: number }) => (
+export const ProfileRow = ({ profile }: { profile: Profile }) => (
   <Row
-    count={count}
+    count={profile.postCount}
     onPress={() => router.push({ pathname: "/profile/[id]", params: { id: profile.id } })}
   >
-    <Thumbnail scene={profile.avatar} width={44} height={44} radius={22} />
+    <RowPicture width={44} height={44}>
+      <Avatar path={profile.avatar} size={44} />
+    </RowPicture>
     <TwoLines
       title={profile.name}
-      subtitle={`@${profile.username} · ${platformNames[profile.platform]}`}
+      subtitle={`@${profile.username} · ${platformName(profile.platform)}`}
     />
   </Row>
 );
 
 export const WatchRow = ({ item }: { item: WatchItem }) => (
   <Row onPress={() => router.push({ pathname: "/watch-item/[id]", params: { id: item.id } })}>
-    <Thumbnail scene={item.scene} width={item.kind === "video" ? 72 : 34} height={48} radius={6} />
-    <TwoLines title={item.name} subtitle={watchSubtitle(item)} />
+    <RowPicture width={item.kind === "video" ? 72 : 34} height={48}>
+      <Picture
+        path={item.kind === "video" ? item.thumbnail : item.poster}
+        style={{ flex: 1, borderRadius: 6 }}
+      />
+    </RowPicture>
+    <TwoLines title={item.caption ?? item.externalId} subtitle={watchSubtitle(item)} />
   </Row>
 );
 

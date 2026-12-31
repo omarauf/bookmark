@@ -1,4 +1,5 @@
-import { betterAuth } from "better-auth";
+import { expo } from "@better-auth/expo";
+import { type BetterAuthPlugin, betterAuth } from "better-auth";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
 import { env } from "@/config/env";
 import { db } from "../db";
@@ -10,7 +11,9 @@ export const auth = betterAuth({
     schema: schema,
     usePlural: true,
   }),
-  trustedOrigins: [...env.CORS_ORIGIN, "mybettertapp://", "exp://"],
+  trustedOrigins: [...env.CORS_ORIGIN, "mobile://", "exp://"],
+  // Widened because the inferred plugin type cannot be named in the emitted declarations.
+  plugins: [expo() as BetterAuthPlugin],
   emailAndPassword: {
     enabled: true,
     requireEmailVerification: false,

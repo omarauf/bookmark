@@ -13,9 +13,9 @@ import {
 } from "@expo/ui/swift-ui/modifiers";
 import type { SymbolViewProps } from "expo-symbols";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-
+import { useCollections } from "@/data/collections";
 import { plural } from "@/data/format";
-import { marksOf, setMarks, useLibrary } from "@/data/store";
+import { marksOf, useUpdateItem } from "@/data/items";
 import type { Post } from "@/data/types";
 import { hasGlass, themes, useTheme } from "@/theme";
 
@@ -35,8 +35,9 @@ export function PostActions({ post, isImmersive }: { post: Post; isImmersive: bo
   const systemTheme = useTheme();
   const theme = isImmersive ? themes.dark : systemTheme;
   const insets = useSafeAreaInsets();
-  const { marks, collections } = useLibrary();
-  const { favorite, rate, tagIds, collectionIds, note } = marksOf(marks, post.id);
+  const updateItem = useUpdateItem();
+  const { collections } = useCollections();
+  const { favorite, rate, tagIds, collectionIds, note } = marksOf(post);
   const collection = collections.find((entry) => entry.id === collectionIds[0]);
   const organize = () => openOrganize(post.id);
 
@@ -45,7 +46,7 @@ export function PostActions({ post, isImmersive }: { post: Post; isImmersive: bo
       icon: favorite ? "heart.fill" : "heart",
       label: "Favorite",
       color: favorite ? theme.heart : undefined,
-      onPress: () => setMarks(post.id, { favorite: !favorite }),
+      onPress: () => updateItem(post, { favorite: !favorite }),
     },
     {
       icon: rate ? "star.fill" : "star",

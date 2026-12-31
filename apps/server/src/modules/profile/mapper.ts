@@ -2,7 +2,10 @@ import type { Profile } from "@workspace/contracts/views/profile";
 import type { ItemEntity } from "@/modules/item/schema";
 import { replaceNullWithUndefined } from "@/utils/object";
 
-type RawItem = ItemEntity;
+type RawItem = ItemEntity & {
+  collections: { collectionId: string }[];
+  tags: { tagId: string }[];
+};
 
 export function mapItemToProfile(
   item: RawItem & { postCount?: number; tagCount?: number },
@@ -24,10 +27,10 @@ export function mapItemToProfile(
     kind: "profile",
     platform: normalizedItem.platform,
     avatar: `${item.platform}/avatar/${item.externalId}.jpg`,
-    collectionIds: [],
+    collectionIds: item.collections.map((c) => c.collectionId),
     name: "",
     username: "",
-    tagIds: [],
+    tagIds: item.tags.map((t) => t.tagId),
     postCount: Number(item.postCount) ?? 0,
     tagCount: Number(item.tagCount) ?? 0,
   };

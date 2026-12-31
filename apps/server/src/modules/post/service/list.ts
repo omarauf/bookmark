@@ -85,6 +85,7 @@ function buildItemFilter(filter: PostFilter) {
   const {
     platform,
     username,
+    creatorId,
     type,
     from,
     to,
@@ -113,6 +114,23 @@ function buildItemFilter(filter: PostFilter) {
               eq(relations.relationType, "created_by"),
               eq(relations.fromItemId, items.id),
               ilike(sql`(${related_item.metadata}->>'name')`, `%${username}%`),
+            ),
+          ),
+      ),
+    );
+  }
+
+  if (creatorId) {
+    whereClauses.push(
+      exists(
+        db
+          .select()
+          .from(relations)
+          .where(
+            and(
+              eq(relations.relationType, "created_by"),
+              eq(relations.fromItemId, items.id),
+              eq(relations.toItemId, creatorId),
             ),
           ),
       ),

@@ -47,7 +47,7 @@ export const animeRouter = {
           },
           limit: input.perPage,
           offset,
-          orderBy,
+          orderBy: [orderBy, desc(items.id)],
         }),
         db.select({ totalCount: count() }).from(items).where(conditions),
       ]);
